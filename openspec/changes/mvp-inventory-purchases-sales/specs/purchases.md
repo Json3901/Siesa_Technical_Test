@@ -22,11 +22,16 @@
      - Se crea la compra con estado `Confirmed` y `totalAmount=1400.00`.
      - El producto queda con `currentStock=20` y `averageCost=120.00` (`(10*100 + 10*140) / 20`).
      - Se inserta un movimiento `PurchaseIn` en el Stock Ledger con `balanceAfter=20` y referencia a la compra.
-2. **Validación de líneas inválidas o duplicadas**
-   - **Given** intento crear una compra sin ítems, con `quantity <= 0`, `unitCost < 0` o con un producto repetido en dos líneas
+2. **Validación de líneas inválidas**
+   - **Given** intento crear una compra sin ítems, o con alguna línea con `quantity <= 0` o `unitCost < 0`
    - **When** envío la solicitud
-   - **Then** el sistema responde `400 Bad Request` detallando el error (si se consolidan o rechazan líneas duplicadas, se rechaza explícitamente en MVP para evitar ambigüedad de costos).
-3. **Rechazo de proveedor o producto inactivo**
+   - **Then** el sistema responde `400 Bad Request` indicando la línea y el campo inválido, sin crear la compra ni modificar inventario.
+3. **Rechazo de producto repetido en varias líneas**
+   - **Given** intento crear una compra donde el mismo producto aparece en dos líneas (p. ej. `A: 5 x 100.00` y `A: 3 x 120.00`)
+   - **When** envío la solicitud
+   - **Then** el sistema responde `400 Bad Request` (`"Product 'A' appears more than once in the purchase."`) sin crear la compra.
+   - **Motivo:** el sistema no fusiona líneas automáticamente porque, si los costos unitarios difieren, tendría que decidir por su cuenta qué costo aplicar (o promediarlos), alterando el `averageCost` sin que el usuario lo vea. En el MVP cada producto aparece una sola vez por documento y el usuario ajusta cantidad o costo antes de enviar. La misma regla aplica a las ventas (HU-08).
+4. **Rechazo de proveedor o producto inactivo**
    - **Given** el proveedor o alguno de los productos está inactivo (`isActive=false`)
    - **When** intento registrar la compra
    - **Then** el sistema rechaza toda la operación (`422 Unprocessable Entity`) sin modificar inventario (`RN-04`, `RN-10`).
@@ -39,7 +44,7 @@
 **Para** corregir errores de registro manteniendo el historial auditable sin eliminar documentos.
 
 ### Reglas de negocio asociadas
-- **RN-03, RN-04, RN-07.**
+- **RN-03, RN-04, RN-07, RN-11, RN-12.**
 
 ### Criterios de Aceptación (Given / When / Then)
 1. **Anulación exitosa con stock suficiente**
@@ -48,7 +53,8 @@
    - **Then** en una transacción atómica:
      - El estado de la compra cambia a `Cancelled` y guarda `cancelledAt` y `cancellationReason`.
      - `currentStock` del producto A baja a `5`.
-     - Se inserta un movimiento compensatorio `PurchaseCancelOut` de `quantity=10` y `balanceAfter=5`.
+     - Se inserta un movimiento compensatorio `PurchaseCancelOut` de `quantity=10`, `unitCost` igual al de la línea original y `balanceAfter=5`.
+     - El `averageCost` del producto no cambia (`RN-12`).
 2. **Bloqueo de anulación si ya se vendió parte del stock**
    - **Given** existe una compra confirmada de `quantity=10` del producto A, pero por ventas posteriores `currentStock=4`
    - **When** intento anular la compra

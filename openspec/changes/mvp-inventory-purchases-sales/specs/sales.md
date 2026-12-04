@@ -31,7 +31,11 @@
    - **Given** un producto tiene `currentStock=1`
    - **When** dos solicitudes simultáneas intentan vender `quantity=1` del mismo producto
    - **Then** exactamente una venta se confirma (dejando `currentStock=0`) y la segunda es rechazada con `409 Conflict` (`RN-08`).
-4. **Rechazo de cliente o producto inactivo**
+4. **Rechazo de producto repetido en varias líneas**
+   - **Given** intento registrar una venta donde el mismo producto aparece en dos líneas
+   - **When** envío la solicitud
+   - **Then** el sistema responde `400 Bad Request` sin crear la venta (misma regla que en compras, HU-06).
+5. **Rechazo de cliente o producto inactivo**
    - **Given** el cliente o alguno de los productos está inactivo
    - **When** intento registrar la venta
    - **Then** el sistema rechaza la operación con `422 Unprocessable Entity` (`RN-10`).
@@ -44,7 +48,7 @@
 **Para** devolver el stock al inventario con trazabilidad completa en el Stock Ledger.
 
 ### Reglas de negocio asociadas
-- **RN-04, RN-07.**
+- **RN-04, RN-05, RN-07, RN-11.**
 
 ### Criterios de Aceptación (Given / When / Then)
 1. **Anulación exitosa de venta**
@@ -53,7 +57,8 @@
    - **Then** en una transacción atómica:
      - La venta pasa a estado `Cancelled` registrando `cancelledAt` y `cancellationReason`.
      - `currentStock` sube a `10`.
-     - Se inserta un movimiento compensatorio `SaleCancelIn` de `quantity=3` y `balanceAfter=10`.
+     - Se inserta un movimiento compensatorio `SaleCancelIn` de `quantity=3`, `unitCost` igual al `unitCostSnapshot` de la línea y `balanceAfter=10`.
+     - El `averageCost` se recalcula como una entrada (`RN-05`) usando el `unitCostSnapshot`; si el costo no cambió desde la venta, el promedio queda igual.
 2. **Doble anulación prohibida**
    - **Given** una venta ya está en estado `Cancelled`
    - **When** intento anularla nuevamente

@@ -5,7 +5,7 @@
 - **Estado:** `draft` *(pendiente de aprobación en Gate 1)*
 
 ## 1. Problema / Necesidad de Negocio
-Construir un sistema web usable desde el navegador que permita a una pequeña o mediana empresa gestionar su catálogo de productos, registrar compras a proveedores, registrar ventas a clientes y mantener un control exacto y auditable de su inventario (Stock Ledger) sin inconsistencias de stock ni pérdida de información histórica.
+Construir un sistema web usable desde el navegador que permita a una pequeña o mediana empresa gestionar su catálogo de productos, registrar compras a proveedores, registrar ventas a clientes y mantener un control exacto y auditable de su inventario mediante un **Stock Ledger** (libro de movimientos de inventario, equivalente al Kardex de la terminología contable) sin inconsistencias de stock ni pérdida de información histórica.
 
 ## 2. Alcance Incluido (MVP)
 Se prioriza un alcance acotado, completo de punta a punta y con reglas de negocio sólidas:
@@ -16,6 +16,7 @@ Se prioriza un alcance acotado, completo de punta a punta y con reglas de negoci
    - Consulta de stock actual, costo promedio ponderado y valorización de inventario por producto.
    - Consulta de historial inmutable de movimientos (**Stock Ledger**) por producto.
    - Registro de **Ajustes manuales de inventario** (entrada/salida con motivo obligatorio, útil para inventario inicial o conteo físico).
+   - Todo movimiento del Stock Ledger se clasifica con un tipo cerrado (`StockMovementType`, ver `RN-11`).
 3. **Compras:**
    - Registro y confirmación de órdenes de compra a proveedores (incrementa stock, recalcula costo promedio ponderado y genera movimientos de entrada en el Stock Ledger).
    - Anulación de compras confirmadas mediante movimientos compensatorios (sin borrar registros).
@@ -37,13 +38,26 @@ Alineado con las restricciones del enunciado y el presupuesto de tiempo (24h):
 - **RN-02 (Integridad del stock — Solo mediante movimientos):** El stock de un producto jamás se edita directamente desde el catálogo; solo cambia a través de compras confirmadas, ventas confirmadas, anulaciones o ajustes manuales registrados en el Stock Ledger.
 - **RN-03 (Prohibición de stock negativo):** Ninguna operación (venta, ajuste de salida o anulación de compra) puede dejar el stock de un producto menor a `0`.
 - **RN-04 (Atomicidad transaccional):** Confirmar o anular una compra/venta debe actualizar la cabecera, los detalles, el stock/costo de todos los productos afectados y el Stock Ledger dentro de una única transacción atómica.
-- **RN-05 (Costo Promedio Ponderado):** Al confirmar una compra, el costo promedio del producto se recalcula como:
-  `nuevo_costo = ((stock_actual * costo_actual) + (cantidad_compra * costo_unitario)) / (stock_actual + cantidad_compra)`.
+- **RN-05 (Costo Promedio Ponderado):** Al registrar cualquier entrada de inventario (`PurchaseIn`, `SaleCancelIn`, `AdjustmentIn`), el costo promedio del producto se recalcula como:
+  `nuevo_costo = ((stock_actual * costo_actual) + (cantidad_entrada * costo_unitario_entrada)) / (stock_actual + cantidad_entrada)`, redondeado a 4 decimales.
 - **RN-06 (Congelación de precios y costos históricos):** Cada línea de venta guarda el `unitPrice` aplicado y el `unitCostSnapshot` vigente al confirmarse; cambios futuros en el catálogo no alteran ventas pasadas.
 - **RN-07 (Inmutabilidad y anulaciones compensatorias):** Los documentos confirmados y los movimientos del Stock Ledger nunca se eliminan físicamente. Una anulación cambia el estado a `Cancelled` y genera movimientos inversos trazables.
 - **RN-08 (Control de concurrencia):** Si dos ventas simultáneas intentan consumir el último stock disponible de un mismo producto, solo una puede confirmarse y la otra debe rechazarse con error de conflicto/stock insuficiente.
 - **RN-09 (Validación de cantidades y montos):** Las cantidades en líneas de compra, venta o ajuste deben ser estrictamente mayores a `0`; los precios y costos unitarios deben ser mayores o iguales a `0`.
-- **RN-10 (Catálogo activo):** No se pueden crear compras ni ventas utilizando productos, proveedores o clientes inactivos.
+- **RN-10 (Catálogo activo):** No se pueden crear compras, ventas ni ajustes utilizando productos, proveedores o clientes inactivos.
+- **RN-11 (Tipos de movimiento del Stock Ledger):** Cada movimiento tiene un `movementType` perteneciente al enumerado cerrado `StockMovementType`; no se admiten valores libres:
+
+  | `movementType` | Dirección | Origen (`referenceType`) | Costo unitario registrado (`unitCost`) | Efecto en `averageCost` |
+  | :--- | :---: | :--- | :--- | :--- |
+  | `PurchaseIn` | Entrada | `Purchase` | `unitCost` de la línea de compra | Se recalcula (`RN-05`) |
+  | `PurchaseCancelOut` | Salida | `Purchase` | `unitCost` original de la línea anulada | No cambia (`RN-12`) |
+  | `SaleOut` | Salida | `Sale` | `unitCostSnapshot` de la línea de venta | No cambia (`RN-12`) |
+  | `SaleCancelIn` | Entrada | `Sale` | `unitCostSnapshot` original de la línea | Se recalcula (`RN-05`) |
+  | `AdjustmentIn` | Entrada | `InventoryAdjustment` | `unitCost` informado (obligatorio, `>= 0`) | Se recalcula (`RN-05`) |
+  | `AdjustmentOut` | Salida | `InventoryAdjustment` | `averageCost` vigente (no se informa) | No cambia (`RN-12`) |
+
+  `quantity` se guarda siempre positiva; la dirección la determina el tipo. `balanceAfter` es el stock del producto inmediatamente después del movimiento.
+- **RN-12 (Costo en salidas):** Las salidas (`SaleOut`, `AdjustmentOut`, `PurchaseCancelOut`) nunca modifican el `averageCost`. Si el stock llega a `0`, el `averageCost` conserva su último valor hasta la siguiente entrada.
 
 ## 5. Supuestos de Negocio
 - El sistema opera con **una única bodega lógica** y **una única moneda** (valores numéricos con precisión decimal fija).
