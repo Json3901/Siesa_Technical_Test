@@ -11,31 +11,38 @@ Sistema web para la gestión de inventario, compras y ventas desarrollado con `.
 
 > El backend se ejecuta en contenedores Docker. En el equipo de desarrollo, Windows Smart App Control bloquea los ensamblados .NET compilados localmente (ver `DECISIONS.md`), y Docker hace que el sistema sea reproducible en cualquier máquina.
 
-1. **Base de datos y API (PostgreSQL 17 + .NET 10)**
+1. **Variables de entorno** (las credenciales y la URL del API no se versionan: los archivos `.env` están en `.gitignore`)
+   ```powershell
+   Copy-Item src/backend/.env.example src/backend/.env
+   Copy-Item src/frontend/.env.example src/frontend/.env
+   ```
+   - `src/backend/.env`: usuario, contraseña y base de PostgreSQL, y la cadena de conexión de la API (`ConnectionStrings__BusinessDb`). Cambiar `change_me` por una contraseña propia, la misma en `POSTGRES_PASSWORD` y en la cadena de conexión.
+   - `src/frontend/.env`: `API_URL`, la dirección a la que el servidor de desarrollo de Vite redirige `/api`. No se incluye en el código que llega al navegador.
+2. **Base de datos y API (PostgreSQL 17 + .NET 10)**
    ```powershell
    docker compose up -d --build
    ```
    - API: http://localhost:5127 · Salud: http://localhost:5127/api/health · Documentación interactiva (Scalar): http://localhost:5127/scalar/v1
    - Las migraciones se aplican solas al arrancar (entorno Development).
-2. **Frontend (React + TypeScript)**
+3. **Frontend (React + TypeScript)**
    ```powershell
    cd src/frontend
    npm install
    npm run dev
    ```
-   - Abrir http://localhost:5173 (Vite redirige `/api` a la API en el puerto 5127).
-3. **Pruebas automatizadas del backend** (unitarias, de Infrastructure, de integración y de arquitectura, con informe de cobertura)
+   - Abrir http://localhost:5173 (Vite redirige `/api` a la dirección de `API_URL`, por defecto el puerto 5127).
+4. **Pruebas automatizadas del backend** (unitarias, de Infrastructure, de integración y de arquitectura, con informe de cobertura)
    ```powershell
    ./scripts/test-backend.ps1
    ```
    El informe HTML queda en `TestResults/coverage/index.html`.
-4. **Pruebas del frontend** (Vitest + React Testing Library + MSW, umbral de cobertura 80 %)
+5. **Pruebas del frontend** (Vitest + React Testing Library + MSW, umbral de cobertura 80 %)
    ```powershell
    cd src/frontend
    npm run coverage
    ```
 
-**Sin Docker para la API:** con .NET 10 SDK y un PostgreSQL local, ajustar `ConnectionStrings:BusinessDb` en `src/backend/src/Siesa.Business.Api/appsettings.Development.json` y ejecutar `dotnet run --project src/backend/src/Siesa.Business.Api`.
+**Sin Docker para la API:** con .NET 10 SDK y un PostgreSQL local, definir la variable de entorno `ConnectionStrings__BusinessDb` (con `Host=localhost`) en la terminal y ejecutar `dotnet run --project src/backend/src/Siesa.Business.Api`. La cadena de conexión no está en `appsettings`.
 
 ## Estado actual
 
@@ -70,7 +77,6 @@ La base se llena sola en Development con datos de demostración (6 productos, 2 
 - **Fuera de alcance por decisión** (`AGENTS.md`): autenticación/autorización, multiempresa, mensajería distribuida y despliegue en la nube.
 - **Paginación** de listados (el MVP devuelve todo, del más reciente al más antiguo).
 - **Consulta individual de ajustes**: un ajuste se consulta en el Stock Ledger del producto (el `Location` del 201 apunta allí).
-- **T-011 (cobertura en CI):** `coverlet.runsettings` y `scripts/test-backend.ps1` están en `.gitignore`, por lo que el paso de cobertura de `ci.yml` y el paso 3 de este README dependen de archivos locales.
 - Edición de documentos confirmados (por diseño no se editan: se anulan y se registran de nuevo, RN-07).
 
 ## Documentación clave

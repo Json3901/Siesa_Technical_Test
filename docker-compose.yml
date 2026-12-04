@@ -2,16 +2,14 @@ services:
   postgres:
     image: postgres:17
     container_name: siesa-business-db
-    environment:
-      POSTGRES_DB: siesa_business
-      POSTGRES_USER: siesa
-      POSTGRES_PASSWORD: siesa_dev
+    # Credentials come from src/backend/.env (copy src/backend/.env.example).
+    env_file: ./src/backend/.env
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U siesa -d siesa_business"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -20,9 +18,10 @@ services:
     build:
       context: ./src/backend
     container_name: siesa-business-api
+    # ConnectionStrings__BusinessDb comes from src/backend/.env.
+    env_file: ./src/backend/.env
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__BusinessDb: "Host=postgres;Port=5432;Database=siesa_business;Username=siesa;Password=siesa_dev"
     ports:
       - "5127:8080"
     depends_on:
