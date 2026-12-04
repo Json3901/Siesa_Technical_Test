@@ -3,7 +3,7 @@ import type { NewPurchase, Purchase, PurchaseFilter, PurchaseSummary } from '../
 import type { HttpClient } from '../http/HttpClient'
 import { toQueryString } from '../http/query'
 
-/** Adapter over `/api/purchases` (HU-06, HU-10). */
+/** Adapter over `/api/purchases` (HU-06, HU-07, HU-10). */
 export class HttpPurchaseGateway implements PurchaseGateway {
   private readonly http: HttpClient
 
@@ -17,6 +17,10 @@ export class HttpPurchaseGateway implements PurchaseGateway {
 
   get(id: number): Promise<Purchase> {
     return this.http.get(`/api/purchases/${id}`)
+  }
+
+  cancel(id: number, reason: string): Promise<Purchase> {
+    return this.http.post(`/api/purchases/${id}/cancel`, { reason })
   }
 
   list(filter: PurchaseFilter): Promise<PurchaseSummary[]> {

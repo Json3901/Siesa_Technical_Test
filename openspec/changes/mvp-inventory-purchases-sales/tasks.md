@@ -82,7 +82,7 @@
 - [x] **T-403** `[TIER: MEDIUM | Sonnet/Standard]` — Frontend: panel de inventario, ledger, listas y detalles + tests.
 
 ## Incremento 5 (P2) — Anulaciones · HU-09, HU-07
-- [ ] **T-501** `[TIER: MEDIUM | Sonnet/Standard]` — `CancelSale` y `CancelPurchase` con bloqueo del documento, movimientos compensatorios y RN-03/RN-07/RN-12.
+- [x] **T-501** `[TIER: MEDIUM | Sonnet/Standard]` — `CancelSale` y `CancelPurchase` con bloqueo del documento, movimientos compensatorios y RN-03/RN-07/RN-12.
 - [ ] **T-502 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Tests (doble anulación, stock insuficiente para revertir, anulaciones concurrentes) y frontend (botón Anular con motivo).
 
 ## Incremento 6 (P3) — Ajustes · HU-05

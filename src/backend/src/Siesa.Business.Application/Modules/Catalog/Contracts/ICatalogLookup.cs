@@ -13,6 +13,9 @@ public interface ICatalogLookup
     Task<IReadOnlyDictionary<long, ProductSnapshot>> GetActiveProductsAsync(
         IReadOnlyCollection<long> productIds, CancellationToken cancellationToken = default);
 
+    /// <summary>SKU of each existing product, active or not (used to label messages of past documents).</summary>
+    Task<IReadOnlyDictionary<long, string>> GetSkusAsync(IReadOnlyCollection<long> productIds, CancellationToken cancellationToken = default);
+
     Task EnsureActiveSupplierAsync(long supplierId, CancellationToken cancellationToken = default);
 
     Task EnsureActiveCustomerAsync(long customerId, CancellationToken cancellationToken = default);

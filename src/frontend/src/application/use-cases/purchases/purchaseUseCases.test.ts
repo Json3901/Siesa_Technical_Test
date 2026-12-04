@@ -36,7 +36,7 @@ describe('validatePurchase', () => {
 })
 
 describe('makePurchaseUseCases', () => {
-  const gateway = (): PurchaseGateway => ({ create: vi.fn().mockResolvedValue({ id: 1 }), get: vi.fn().mockResolvedValue({ id: 1 }), list: vi.fn().mockResolvedValue([]) })
+  const gateway = (): PurchaseGateway => ({ create: vi.fn().mockResolvedValue({ id: 1 }), get: vi.fn().mockResolvedValue({ id: 1 }), list: vi.fn().mockResolvedValue([]), cancel: vi.fn().mockResolvedValue({ id: 1 }) })
 
   it('converts the draft into numbers before sending it', async () => {
     const fake = gateway()
@@ -51,6 +51,8 @@ describe('makePurchaseUseCases', () => {
     await makePurchaseUseCases(fake).list({ supplierId: 2, status: 'Cancelled' })
     expect(fake.list).toHaveBeenNthCalledWith(1, {})
     expect(fake.list).toHaveBeenNthCalledWith(2, { supplierId: 2, status: 'Cancelled' })
+    await makePurchaseUseCases(fake).cancel(4, 'Wrong supplier')
+    expect(fake.cancel).toHaveBeenCalledWith(4, 'Wrong supplier')
   })
 
   it('does not call the backend when the draft is invalid', async () => {

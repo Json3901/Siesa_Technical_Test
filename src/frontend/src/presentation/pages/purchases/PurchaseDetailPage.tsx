@@ -1,7 +1,8 @@
 import { CCard, CCardBody, CCardHeader, CSpinner, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { useDependencies } from '../../../di/dependenciesContext'
+import { CancelDocumentButton } from '../../components/CancelDocumentButton'
 import { DocumentHeader } from '../../components/DocumentHeader'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { formatMoney } from '../../formatting'
@@ -11,12 +12,35 @@ export default function PurchaseDetailPage() {
   const id = Number(useParams().id)
   const { purchases } = useDependencies()
   const { data: purchase, isPending, error } = useQuery({ queryKey: ['purchases', 'detail', id], queryFn: () => purchases.get(id) })
+  const queryClient = useQueryClient()
+  const cancel = useMutation({
+    mutationFn: (reason: string) => purchases.cancel(id, reason),
+    onSuccess: (cancelled) => {
+      queryClient.setQueryData(['purchases', 'detail', id], cancelled)
+      // The list and every stock view changed.
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['purchases', 'list'] }),
+        queryClient.invalidateQueries({ queryKey: ['products'] }),
+      ])
+    },
+  })
 
   return (
     <CCard className="mb-4">
       <CCardHeader className="d-flex justify-content-between align-items-center">
         <strong>Purchase {purchase?.number}</strong>
-        <Link to="/purchases">Back to purchases</Link>
+        <div className="d-flex gap-3 align-items-center">
+          {purchase?.status === 'Confirmed' && (
+            <CancelDocumentButton
+              documentLabel={`purchase ${purchase.number}`}
+              effect="Its units will be taken out of stock at their original cost."
+              pending={cancel.isPending}
+              error={cancel.error}
+              onConfirm={(reason, done) => cancel.mutate(reason, { onSuccess: done })}
+            />
+          )}
+          <Link to="/purchases">Back to purchases</Link>
+        </div>
       </CCardHeader>
       <CCardBody>
         <ErrorAlert error={error} />

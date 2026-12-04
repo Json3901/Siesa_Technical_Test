@@ -1,7 +1,8 @@
 import { CCard, CCardBody, CCardHeader, CSpinner, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { useDependencies } from '../../../di/dependenciesContext'
+import { CancelDocumentButton } from '../../components/CancelDocumentButton'
 import { DocumentHeader } from '../../components/DocumentHeader'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { formatMoney } from '../../formatting'
@@ -11,12 +12,35 @@ export default function SaleDetailPage() {
   const id = Number(useParams().id)
   const { sales } = useDependencies()
   const { data: sale, isPending, error } = useQuery({ queryKey: ['sales', 'detail', id], queryFn: () => sales.get(id) })
+  const queryClient = useQueryClient()
+  const cancel = useMutation({
+    mutationFn: (reason: string) => sales.cancel(id, reason),
+    onSuccess: (cancelled) => {
+      queryClient.setQueryData(['sales', 'detail', id], cancelled)
+      // The list and every stock view changed.
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['sales', 'list'] }),
+        queryClient.invalidateQueries({ queryKey: ['products'] }),
+      ])
+    },
+  })
 
   return (
     <CCard className="mb-4">
       <CCardHeader className="d-flex justify-content-between align-items-center">
         <strong>Sale {sale?.number}</strong>
-        <Link to="/sales">Back to sales</Link>
+        <div className="d-flex gap-3 align-items-center">
+          {sale?.status === 'Confirmed' && (
+            <CancelDocumentButton
+              documentLabel={`sale ${sale.number}`}
+              effect="Its units will return to stock at the cost frozen in the sale."
+              pending={cancel.isPending}
+              error={cancel.error}
+              onConfirm={(reason, done) => cancel.mutate(reason, { onSuccess: done })}
+            />
+          )}
+          <Link to="/sales">Back to sales</Link>
+        </div>
       </CCardHeader>
       <CCardBody>
         <ErrorAlert error={error} />

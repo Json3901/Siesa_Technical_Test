@@ -25,6 +25,8 @@ describe('document gateways', () => {
     await sales.get(6)
     await purchases.list({ supplierId: 7, status: 'Confirmed' })
     await sales.list({})
+    await purchases.cancel(2, 'a')
+    await sales.cancel(6, 'b')
 
     expect(calls).toEqual([
       'POST /api/purchases {"supplierId":1,"lines":[]}',
@@ -33,6 +35,8 @@ describe('document gateways', () => {
       'GET /api/sales/6',
       'GET /api/purchases?supplierId=7&status=Confirmed',
       'GET /api/sales',
+      'POST /api/purchases/2/cancel {"reason":"a"}',
+      'POST /api/sales/6/cancel {"reason":"b"}',
     ])
   })
 })

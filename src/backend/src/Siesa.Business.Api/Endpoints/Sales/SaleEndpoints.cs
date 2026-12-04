@@ -1,4 +1,5 @@
 using Siesa.Business.Application.Abstractions.Messaging;
+using Siesa.Business.Api.Endpoints.Purchasing;
 using Siesa.Business.Application.Modules.Sales;
 using Siesa.Business.Domain.Common;
 
@@ -26,6 +27,9 @@ public static class SaleEndpoints
             var sale = await dispatcher.SendAsync(new CreateSaleCommand(request.CustomerId, lines), ct);
             return Results.Created($"/api/sales/{sale.Id}", sale);
         });
+
+        group.MapPost("/{id:long}/cancel", async (long id, CancelRequest request, IDispatcher dispatcher, CancellationToken ct)
+            => Results.Ok(await dispatcher.SendAsync(new CancelSaleCommand(id, request.Reason ?? string.Empty), ct)));
 
         return app;
     }

@@ -31,6 +31,9 @@ public sealed class CatalogLookup(
         return found.ToDictionary(product => product.Id, product => new ProductSnapshot(product.Id, product.Sku, product.Name, product.SalePrice));
     }
 
+    public async Task<IReadOnlyDictionary<long, string>> GetSkusAsync(IReadOnlyCollection<long> productIds, CancellationToken cancellationToken = default)
+        => (await products.GetByIdsAsync(productIds, cancellationToken)).ToDictionary(product => product.Id, product => product.Sku);
+
     public Task EnsureActiveSupplierAsync(long supplierId, CancellationToken cancellationToken = default)
         => EnsureActiveAsync(suppliers, supplierId, cancellationToken);
 

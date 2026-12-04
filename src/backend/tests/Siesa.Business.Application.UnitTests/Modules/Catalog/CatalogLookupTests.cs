@@ -33,6 +33,16 @@ public sealed class CatalogLookupTests
     }
 
     [Fact]
+    public async Task GetSkus_IncludesInactiveProducts()
+    {
+        GivenProducts(new Product { Id = 1, Sku = "A", IsActive = false }, new Product { Id = 2, Sku = "B", IsActive = true });
+
+        var skus = await Lookup.GetSkusAsync([1, 2]);
+
+        Assert.Equal(("A", "B"), (skus[1], skus[2]));
+    }
+
+    [Fact]
     public async Task GetActiveProducts_Throws404_WhenAProductDoesNotExist()
     {
         GivenProducts(new Product { Id = 1, Sku = "A", IsActive = true });

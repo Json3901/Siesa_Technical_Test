@@ -40,9 +40,11 @@ public static class DependencyInjection
         services.AddScoped<IInventoryReadService, InventoryReadService>();
 
         // Purchasing
+        services.AddScoped<IPurchaseRepository, PurchaseRepository>();
         services.AddScoped<IPurchaseReadService, PurchaseReadService>();
 
         // Sales
+        services.AddScoped<ISaleRepository, SaleRepository>();
         services.AddScoped<ISaleReadService, SaleReadService>();
 
         services.AddHealthChecks().AddDbContextCheck<BusinessDbContext>("database");
