@@ -46,8 +46,8 @@ Las 11 historias de usuario (HU-01 a HU-11) están implementadas de punta a punt
 | :--- | :--- | :--- |
 | Catálogo | Productos con SKU único normalizado (HU-01); proveedores y clientes (HU-02); activar/desactivar | *Products*, *Suppliers*, *Customers* |
 | Inventario | Panel con stock, costo promedio, valorización y alerta de stock bajo (HU-03); Stock Ledger por producto con enlace al documento origen (HU-04); ajustes manuales de entrada/salida con motivo (HU-05) | *Inventory* → SKU (ledger) y botón *Adjust* |
-| Compras | Registro con varias líneas y costo promedio ponderado (HU-06); anulación con motivo y movimiento compensatorio (HU-07); listado con filtros y detalle (HU-10) | *Purchases*, *New purchase* |
-| Ventas | Registro con precio y costo congelados y validación de stock (HU-08); anulación con devolución al inventario (HU-09); listado con filtros y detalle (HU-11) | *Sales*, *New sale* |
+| Compras | Registro con varias líneas y costo promedio ponderado (HU-06); anulación con motivo y movimiento compensatorio (HU-07); listado con filtros y detalle (HU-10) | *Purchases* (botón *New purchase*) |
+| Ventas | Registro con precio y costo congelados y validación de stock (HU-08); anulación con devolución al inventario (HU-09); listado con filtros y detalle (HU-11) | *Sales* (botón *New sale*) |
 
 Garantías de negocio verificadas con pruebas automatizadas (ver la tabla RN → test en `DECISIONS.md` §3):
 - Operaciones atómicas en una sola transacción de PostgreSQL (RN-04): si una línea falla, no cambia nada.
@@ -75,5 +75,7 @@ La base se llena sola en Development con datos de demostración (6 productos, 2 
 
 ## Documentación clave
 - [`DECISIONS.md`](./DECISIONS.md) — Planteamiento, esquema de datos, reglas de negocio, decisiones técnicas y uso de IA.
+- [`docs/endpoints-y-flujos.md`](./docs/endpoints-y-flujos.md) — Reporte de endpoints, flujos de negocio y flujos de usuario disponibles.
+- [`openspec/changes/mvp-inventory-purchases-sales/implementation.md`](./openspec/changes/mvp-inventory-purchases-sales/implementation.md) — Bitácora de qué se construyó en cada tarea y dónde.
 - [`openspec/project.md`](./openspec/project.md) — Especificación raíz del proyecto.
 - [`.github/COMMIT_CONVENTION.md`](./.github/COMMIT_CONVENTION.md) — Convenciones de commits y ramas.

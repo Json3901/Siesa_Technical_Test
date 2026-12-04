@@ -8,7 +8,7 @@ export interface AppRoute {
   name: string
   icon: string[]
   element: LazyExoticComponent<ComponentType> | ComponentType
-  /** Detail screens are reached from a list, never from the sidebar. */
+  /** Detail and creation screens are reached from their list page, never from the sidebar. */
   hidden?: boolean
 }
 
@@ -65,6 +65,7 @@ export const appRoutes: AppRoute[] = [
     name: 'New purchase',
     icon: cilBasket,
     element: lazy(() => import('../pages/purchases/NewPurchasePage')),
+    hidden: true,
   },
   {
     path: '/purchases/:id',
@@ -84,6 +85,7 @@ export const appRoutes: AppRoute[] = [
     name: 'New sale',
     icon: cilCart,
     element: lazy(() => import('../pages/sales/NewSalePage')),
+    hidden: true,
   },
   {
     path: '/sales/:id',

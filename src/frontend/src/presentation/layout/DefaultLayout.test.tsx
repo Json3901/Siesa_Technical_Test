@@ -51,9 +51,10 @@ describe('navigation', () => {
     expect(findRouteName('/products/3/movements')).toBe('Stock ledger')
   })
 
-  it('keeps detail screens out of the sidebar', () => {
-    expect(sidebarRoutes.map((route) => route.path)).not.toContain('/sales/:id')
-    expect(sidebarRoutes.map((route) => route.path)).toContain('/inventory')
+  it('keeps detail and creation screens out of the sidebar', () => {
+    const paths = sidebarRoutes.map((route) => route.path)
+    for (const hidden of ['/purchases/new', '/purchases/:id', '/sales/new', '/sales/:id']) expect(paths).not.toContain(hidden)
+    expect(paths).toEqual(expect.arrayContaining(['/inventory', '/purchases', '/sales']))
   })
 })
 
