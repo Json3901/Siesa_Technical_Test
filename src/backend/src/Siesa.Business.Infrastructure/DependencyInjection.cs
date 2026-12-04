@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Siesa.Business.Application.Abstractions.Persistence;
 using Siesa.Business.Application.Modules.Catalog.Partners;
 using Siesa.Business.Application.Modules.Catalog.Products;
+using Siesa.Business.Application.Modules.Inventory.Queries;
 using Siesa.Business.Application.Modules.Inventory.Services;
 using Siesa.Business.Application.Modules.Purchasing;
 using Siesa.Business.Application.Modules.Sales;
@@ -36,6 +37,7 @@ public static class DependencyInjection
 
         // Inventory
         services.AddScoped<IProductStockRepository, ProductStockRepository>();
+        services.AddScoped<IInventoryReadService, InventoryReadService>();
 
         // Purchasing
         services.AddScoped<IPurchaseReadService, PurchaseReadService>();

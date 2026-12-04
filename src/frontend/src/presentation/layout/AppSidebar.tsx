@@ -5,7 +5,7 @@ import { NavLink } from 'react-router-dom'
 import SimpleBar from 'simplebar-react'
 import 'simplebar-react/dist/simplebar.min.css'
 import { useLayout } from './layoutContext'
-import { appRoutes } from './navigation'
+import { sidebarRoutes } from './navigation'
 
 export function AppSidebar() {
   const { sidebarVisible, sidebarNarrow, setSidebarVisible, toggleNarrow } = useLayout()
@@ -27,9 +27,9 @@ export function AppSidebar() {
         <CCloseButton className="d-lg-none" dark aria-label="Close sidebar" onClick={() => setSidebarVisible(false)} />
       </CSidebarHeader>
       <CSidebarNav as={SimpleBar}>
-        {appRoutes.map((route) => (
+        {sidebarRoutes.map((route) => (
           <CNavItem key={route.path}>
-            <CNavLink as={NavLink} to={route.path}>
+            <CNavLink as={NavLink} to={route.path} end>
               <CIcon customClassName="nav-icon" icon={route.icon} />
               {route.name}
             </CNavLink>

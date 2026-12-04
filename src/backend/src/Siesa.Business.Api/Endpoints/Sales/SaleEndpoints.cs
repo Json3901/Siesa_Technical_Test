@@ -1,5 +1,6 @@
 using Siesa.Business.Application.Abstractions.Messaging;
 using Siesa.Business.Application.Modules.Sales;
+using Siesa.Business.Domain.Common;
 
 namespace Siesa.Business.Api.Endpoints.Sales;
 
@@ -12,6 +13,9 @@ public static class SaleEndpoints
     public static IEndpointRouteBuilder MapSaleEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/sales").WithTags("Sales");
+
+        group.MapGet("/", async (long? customerId, DocumentStatus? status, IDispatcher dispatcher, CancellationToken ct)
+            => Results.Ok(await dispatcher.QueryAsync(new GetSalesQuery(customerId, status), ct)));
 
         group.MapGet("/{id:long}", async (long id, IDispatcher dispatcher, CancellationToken ct)
             => Results.Ok(await dispatcher.QueryAsync(new GetSaleByIdQuery(id), ct)));

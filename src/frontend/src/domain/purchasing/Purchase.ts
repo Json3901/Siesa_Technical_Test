@@ -34,6 +34,11 @@ export interface PurchaseSummary {
   cancelledAt: string | null
 }
 
+export interface PurchaseFilter {
+  supplierId?: number
+  status?: DocumentStatus
+}
+
 export interface NewPurchase {
   supplierId: number
   lines: { productId: number; quantity: number; unitCost: number }[]

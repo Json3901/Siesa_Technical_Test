@@ -36,6 +36,11 @@ export interface SaleSummary {
   cancelledAt: string | null
 }
 
+export interface SaleFilter {
+  customerId?: number
+  status?: DocumentStatus
+}
+
 /** The client sends only products and quantities: prices come from the catalog. */
 export interface NewSale {
   customerId: number

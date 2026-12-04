@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Scalar.AspNetCore;
 using Siesa.Business.Api.Endpoints.Catalog;
+using Siesa.Business.Api.Endpoints.Inventory;
 using Siesa.Business.Api.Endpoints.Purchasing;
 using Siesa.Business.Api.Endpoints.Sales;
 using Siesa.Business.Api.ErrorHandling;
@@ -32,6 +33,7 @@ if (app.Environment.IsDevelopment())
 app.MapHealthChecks("/api/health");
 app.MapProductEndpoints();
 app.MapPartnerEndpoints();
+app.MapInventoryEndpoints();
 app.MapPurchaseEndpoints();
 app.MapSaleEndpoints();
 

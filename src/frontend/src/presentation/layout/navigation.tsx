@@ -1,12 +1,15 @@
-import { cilBasket, cilCart, cilPeople, cilSpeedometer, cilTags, cilTruck } from '@coreui/icons'
+import { cilBasket, cilCart, cilChartLine, cilDescription, cilList, cilPeople, cilSpeedometer, cilTags, cilTruck } from '@coreui/icons'
 import type { ReactNode } from 'react'
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import { matchPath } from 'react-router-dom'
 
 export interface AppRoute {
   path: string
   name: string
   icon: string[]
   element: LazyExoticComponent<ComponentType> | ComponentType
+  /** Detail screens are reached from a list, never from the sidebar. */
+  hidden?: boolean
 }
 
 /**
@@ -27,6 +30,19 @@ export const appRoutes: AppRoute[] = [
     element: lazy(() => import('../pages/products/ProductsPage')),
   },
   {
+    path: '/inventory',
+    name: 'Inventory',
+    icon: cilChartLine,
+    element: lazy(() => import('../pages/inventory/InventoryPage')),
+  },
+  {
+    path: '/products/:id/movements',
+    name: 'Stock ledger',
+    icon: cilList,
+    element: lazy(() => import('../pages/inventory/StockMovementsPage')),
+    hidden: true,
+  },
+  {
     path: '/suppliers',
     name: 'Suppliers',
     icon: cilTruck,
@@ -39,10 +55,29 @@ export const appRoutes: AppRoute[] = [
     element: lazy(() => import('../pages/partners/CustomersPage')),
   },
   {
+    path: '/purchases',
+    name: 'Purchases',
+    icon: cilDescription,
+    element: lazy(() => import('../pages/purchases/PurchasesPage')),
+  },
+  {
     path: '/purchases/new',
     name: 'New purchase',
     icon: cilBasket,
     element: lazy(() => import('../pages/purchases/NewPurchasePage')),
+  },
+  {
+    path: '/purchases/:id',
+    name: 'Purchase detail',
+    icon: cilDescription,
+    element: lazy(() => import('../pages/purchases/PurchaseDetailPage')),
+    hidden: true,
+  },
+  {
+    path: '/sales',
+    name: 'Sales',
+    icon: cilDescription,
+    element: lazy(() => import('../pages/sales/SalesPage')),
   },
   {
     path: '/sales/new',
@@ -50,7 +85,17 @@ export const appRoutes: AppRoute[] = [
     icon: cilCart,
     element: lazy(() => import('../pages/sales/NewSalePage')),
   },
+  {
+    path: '/sales/:id',
+    name: 'Sale detail',
+    icon: cilDescription,
+    element: lazy(() => import('../pages/sales/SaleDetailPage')),
+    hidden: true,
+  },
 ]
 
+export const sidebarRoutes: AppRoute[] = appRoutes.filter((route) => !route.hidden)
+
+/** Breadcrumb name of the current page. Static paths win over parameterized ones (`/sales/new` vs `/sales/:id`). */
 export const findRouteName = (pathname: string): ReactNode =>
-  appRoutes.find((route) => route.path === pathname)?.name ?? null
+  (appRoutes.find((route) => route.path === pathname) ?? appRoutes.find((route) => matchPath(route.path, pathname)))?.name ?? null

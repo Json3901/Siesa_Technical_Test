@@ -114,6 +114,24 @@ public sealed class SaleEndpointTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task GetList_FiltersByCustomerAndStatus_NewestFirst()
+    {
+        // HU-11.1, HU-11.2
+        var customer = await _client.CreateCustomerAsync();
+        var product = await StockedProductAsync(5, 1m);
+        var first = await (await PostAsync(customer.Id, new { productId = product.Id, quantity = 1 })).ReadAsync<SaleDto>();
+        var second = await (await PostAsync(customer.Id, new { productId = product.Id, quantity = 2 })).ReadAsync<SaleDto>();
+
+        var mine = await _client.GetAsync<List<SaleSummaryDto>>($"/api/sales?customerId={customer.Id}&status=Confirmed");
+
+        Assert.Equal([second.Id, first.Id], mine.Select(row => row.Id));
+        Assert.Equal((customer.Name, 400m, 1), (mine[0].CustomerName, mine[0].TotalAmount, mine[0].LineCount));
+        Assert.Empty(await _client.GetAsync<List<SaleSummaryDto>>($"/api/sales?customerId={customer.Id}&status=Cancelled"));
+        Assert.Contains(await _client.GetAsync<List<SaleSummaryDto>>("/api/sales"), row => row.Id == first.Id);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.GetAsync(new Uri("/api/sales?status=Nope", UriKind.Relative))).StatusCode);
+    }
+
+    [Fact]
     public async Task GetById_Returns404_ForAMissingSale()
         => Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync(new Uri("/api/sales/999999999", UriKind.Relative))).StatusCode);
 }

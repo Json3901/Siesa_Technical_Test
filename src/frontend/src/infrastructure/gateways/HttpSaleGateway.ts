@@ -1,8 +1,9 @@
 import type { SaleGateway } from '../../application/ports/SaleGateway'
-import type { NewSale, Sale } from '../../domain/sales/Sale'
+import type { NewSale, Sale, SaleFilter, SaleSummary } from '../../domain/sales/Sale'
 import type { HttpClient } from '../http/HttpClient'
+import { toQueryString } from '../http/query'
 
-/** Adapter over `/api/sales` (HU-08). */
+/** Adapter over `/api/sales` (HU-08, HU-11). */
 export class HttpSaleGateway implements SaleGateway {
   private readonly http: HttpClient
 
@@ -16,5 +17,9 @@ export class HttpSaleGateway implements SaleGateway {
 
   get(id: number): Promise<Sale> {
     return this.http.get(`/api/sales/${id}`)
+  }
+
+  list(filter: SaleFilter): Promise<SaleSummary[]> {
+    return this.http.get(`/api/sales${toQueryString({ customerId: filter.customerId, status: filter.status })}`)
   }
 }

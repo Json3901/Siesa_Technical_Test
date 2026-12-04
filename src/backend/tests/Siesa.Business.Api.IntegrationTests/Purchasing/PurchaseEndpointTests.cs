@@ -109,6 +109,24 @@ public sealed class PurchaseEndpointTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task GetList_FiltersBySupplierAndStatus_NewestFirst()
+    {
+        // HU-10.1, HU-10.2
+        var supplier = await _client.CreateSupplierAsync();
+        var product = await _client.CreateProductAsync();
+        var first = await (await PostAsync(supplier.Id, new { productId = product.Id, quantity = 1, unitCost = 1m })).ReadAsync<PurchaseDto>();
+        var second = await (await PostAsync(supplier.Id, new { productId = product.Id, quantity = 2, unitCost = 1m })).ReadAsync<PurchaseDto>();
+
+        var mine = await _client.GetAsync<List<PurchaseSummaryDto>>($"/api/purchases?supplierId={supplier.Id}&status=Confirmed");
+        var cancelled = await _client.GetAsync<List<PurchaseSummaryDto>>($"/api/purchases?supplierId={supplier.Id}&status=Cancelled");
+
+        Assert.Equal([second.Id, first.Id], mine.Select(row => row.Id));
+        Assert.Equal((supplier.Name, 2m, 1), (mine[0].SupplierName, mine[0].TotalAmount, mine[0].LineCount));
+        Assert.Empty(cancelled);
+        Assert.Contains(await _client.GetAsync<List<PurchaseSummaryDto>>("/api/purchases"), row => row.Id == first.Id);
+    }
+
+    [Fact]
     public async Task GetById_ReturnsThePurchase_Or404()
     {
         var supplier = await _client.CreateSupplierAsync();

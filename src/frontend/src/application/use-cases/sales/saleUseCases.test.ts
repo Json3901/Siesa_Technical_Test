@@ -26,7 +26,7 @@ describe('validateSale', () => {
 })
 
 describe('makeSaleUseCases', () => {
-  const gateway = (): SaleGateway => ({ create: vi.fn().mockResolvedValue({ id: 1 }), get: vi.fn().mockResolvedValue({ id: 1 }) })
+  const gateway = (): SaleGateway => ({ create: vi.fn().mockResolvedValue({ id: 1 }), get: vi.fn().mockResolvedValue({ id: 1 }), list: vi.fn().mockResolvedValue([]) })
 
   it('sends only products and quantities', async () => {
     const fake = gateway()
@@ -35,6 +35,8 @@ describe('makeSaleUseCases', () => {
 
     expect(fake.create).toHaveBeenCalledWith({ customerId: 3, lines: [{ productId: 1, quantity: 2 }] })
     expect(fake.get).toHaveBeenCalledWith(1)
+    await makeSaleUseCases(fake).list()
+    expect(fake.list).toHaveBeenCalledWith({})
   })
 
   it('does not call the backend when the draft is invalid', async () => {

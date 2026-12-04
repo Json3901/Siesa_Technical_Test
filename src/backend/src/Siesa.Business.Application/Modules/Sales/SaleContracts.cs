@@ -39,5 +39,5 @@ public interface ISaleReadService
 
 public static class SaleNumbers
 {
-    public static string Format(long id) => $"SAL-{id:D6}";
+    public static string Format(long id) => Common.DocumentNumbers.Sale(id);
 }

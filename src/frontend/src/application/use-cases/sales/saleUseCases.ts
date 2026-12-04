@@ -1,5 +1,5 @@
 import { repeatedProducts, type DraftLine } from '../../../domain/documents/Document'
-import type { NewSale, Sale } from '../../../domain/sales/Sale'
+import type { NewSale, Sale, SaleFilter, SaleSummary } from '../../../domain/sales/Sale'
 import type { SaleGateway } from '../../ports/SaleGateway'
 import { rejectIfInvalid, ValidationErrors, type FieldErrors } from '../../validation'
 
@@ -28,6 +28,7 @@ export function validateSale(draft: SaleDraft): FieldErrors {
 export interface SaleUseCases {
   create(draft: SaleDraft): Promise<Sale>
   get(id: number): Promise<Sale>
+  list(filter?: SaleFilter): Promise<SaleSummary[]>
 }
 
 export const makeSaleUseCases = (gateway: SaleGateway): SaleUseCases => ({
@@ -40,4 +41,5 @@ export const makeSaleUseCases = (gateway: SaleGateway): SaleUseCases => ({
     return gateway.create(sale)
   },
   get: (id) => gateway.get(id),
+  list: (filter = {}) => gateway.list(filter),
 })

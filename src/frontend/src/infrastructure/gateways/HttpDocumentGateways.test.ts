@@ -23,12 +23,16 @@ describe('document gateways', () => {
     await purchases.get(2)
     await sales.create({ customerId: 3, lines: [{ productId: 4, quantity: 5 }] })
     await sales.get(6)
+    await purchases.list({ supplierId: 7, status: 'Confirmed' })
+    await sales.list({})
 
     expect(calls).toEqual([
       'POST /api/purchases {"supplierId":1,"lines":[]}',
       'GET /api/purchases/2',
       'POST /api/sales {"customerId":3,"lines":[{"productId":4,"quantity":5}]}',
       'GET /api/sales/6',
+      'GET /api/purchases?supplierId=7&status=Confirmed',
+      'GET /api/sales',
     ])
   })
 })

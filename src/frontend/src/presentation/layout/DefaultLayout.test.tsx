@@ -10,7 +10,7 @@ import { renderWithProviders } from '../../test/render'
 import { DefaultLayout } from './DefaultLayout'
 import { useLayout } from './layoutContext'
 import { LayoutProvider } from './LayoutProvider'
-import { findRouteName } from './navigation'
+import { findRouteName, sidebarRoutes } from './navigation'
 
 describe('DefaultLayout', () => {
   it('redirects unknown routes to the dashboard and shows it in the breadcrumb', async () => {
@@ -46,6 +46,14 @@ describe('navigation', () => {
   it('finds the name of a known route and null otherwise', () => {
     expect(findRouteName('/dashboard')).toBe('Dashboard')
     expect(findRouteName('/nope')).toBeNull()
+    expect(findRouteName('/sales/new')).toBe('New sale')
+    expect(findRouteName('/sales/12')).toBe('Sale detail')
+    expect(findRouteName('/products/3/movements')).toBe('Stock ledger')
+  })
+
+  it('keeps detail screens out of the sidebar', () => {
+    expect(sidebarRoutes.map((route) => route.path)).not.toContain('/sales/:id')
+    expect(sidebarRoutes.map((route) => route.path)).toContain('/inventory')
   })
 })
 

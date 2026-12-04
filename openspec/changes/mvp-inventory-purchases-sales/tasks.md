@@ -77,9 +77,9 @@
 - [x] **T-305** `[TIER: MEDIUM | Sonnet/Standard]` — Endpoint, unit tests, tests de infraestructura y frontend del formulario de venta.
 
 ## Incremento 4 (P1) — Consultas · HU-03, HU-04, HU-10, HU-11
-- [ ] **T-401** `[TIER: MEDIUM | Sonnet/Standard]` — Read services y queries: resumen de inventario (valorización, stock bajo), Stock Ledger por producto, lista/detalle de compras y ventas.
-- [ ] **T-402** `[TIER: LOW | Haiku/Flash]` — Endpoints de consulta + tests de integración.
-- [ ] **T-403** `[TIER: MEDIUM | Sonnet/Standard]` — Frontend: panel de inventario, ledger, listas y detalles + tests.
+- [x] **T-401** `[TIER: MEDIUM | Sonnet/Standard]` — Read services y queries: resumen de inventario (valorización, stock bajo), Stock Ledger por producto, lista/detalle de compras y ventas.
+- [x] **T-402** `[TIER: LOW | Haiku/Flash]` — Endpoints de consulta + tests de integración.
+- [x] **T-403** `[TIER: MEDIUM | Sonnet/Standard]` — Frontend: panel de inventario, ledger, listas y detalles + tests.
 
 ## Incremento 5 (P2) — Anulaciones · HU-09, HU-07
 - [ ] **T-501** `[TIER: MEDIUM | Sonnet/Standard]` — `CancelSale` y `CancelPurchase` con bloqueo del documento, movimientos compensatorios y RN-03/RN-07/RN-12.

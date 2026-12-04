@@ -1,10 +1,12 @@
 import { makeGetSystemHealth, type GetSystemHealth } from '../application/use-cases/health/getSystemHealth'
+import { makeInventoryUseCases, type InventoryUseCases } from '../application/use-cases/inventory/inventoryUseCases'
 import { makePartnerUseCases, type PartnerUseCases } from '../application/use-cases/partners/partnerUseCases'
 import { makeProductUseCases, type ProductUseCases } from '../application/use-cases/products/productUseCases'
 import { makePurchaseUseCases, type PurchaseUseCases } from '../application/use-cases/purchases/purchaseUseCases'
 import { makeSaleUseCases, type SaleUseCases } from '../application/use-cases/sales/saleUseCases'
 import type { PartnerKind } from '../domain/catalog/Partner'
 import { HttpHealthGateway } from '../infrastructure/gateways/HttpHealthGateway'
+import { HttpInventoryGateway } from '../infrastructure/gateways/HttpInventoryGateway'
 import { HttpPartnerGateway } from '../infrastructure/gateways/HttpPartnerGateway'
 import { HttpProductGateway } from '../infrastructure/gateways/HttpProductGateway'
 import { HttpPurchaseGateway } from '../infrastructure/gateways/HttpPurchaseGateway'
@@ -21,6 +23,7 @@ export interface AppDependencies {
   partners: Record<PartnerKind, PartnerUseCases>
   purchases: PurchaseUseCases
   sales: SaleUseCases
+  inventory: InventoryUseCases
 }
 
 /** Composition root: wires infrastructure adapters into application use cases. */
@@ -33,4 +36,5 @@ export const createContainer = (http: HttpClient = new HttpClient()): AppDepende
   },
   purchases: makePurchaseUseCases(new HttpPurchaseGateway(http)),
   sales: makeSaleUseCases(new HttpSaleGateway(http)),
+  inventory: makeInventoryUseCases(new HttpInventoryGateway(http)),
 })

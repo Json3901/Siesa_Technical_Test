@@ -39,5 +39,5 @@ public interface IPurchaseReadService
 public static class PurchaseNumbers
 {
     /// <summary>Human-readable document number shown in the UI and the Stock Ledger (e.g. PUR-000004).</summary>
-    public static string Format(long id) => $"PUR-{id:D6}";
+    public static string Format(long id) => Common.DocumentNumbers.Purchase(id);
 }

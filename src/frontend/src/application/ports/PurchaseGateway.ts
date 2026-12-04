@@ -1,6 +1,7 @@
-import type { NewPurchase, Purchase } from '../../domain/purchasing/Purchase'
+import type { NewPurchase, Purchase, PurchaseFilter, PurchaseSummary } from '../../domain/purchasing/Purchase'
 
 export interface PurchaseGateway {
   create(purchase: NewPurchase): Promise<Purchase>
   get(id: number): Promise<Purchase>
+  list(filter: PurchaseFilter): Promise<PurchaseSummary[]>
 }

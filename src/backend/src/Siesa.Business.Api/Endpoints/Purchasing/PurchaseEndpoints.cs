@@ -1,5 +1,6 @@
 using Siesa.Business.Application.Abstractions.Messaging;
 using Siesa.Business.Application.Modules.Purchasing;
+using Siesa.Business.Domain.Common;
 
 namespace Siesa.Business.Api.Endpoints.Purchasing;
 
@@ -12,6 +13,9 @@ public static class PurchaseEndpoints
     public static IEndpointRouteBuilder MapPurchaseEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/purchases").WithTags("Purchases");
+
+        group.MapGet("/", async (long? supplierId, DocumentStatus? status, IDispatcher dispatcher, CancellationToken ct)
+            => Results.Ok(await dispatcher.QueryAsync(new GetPurchasesQuery(supplierId, status), ct)));
 
         group.MapGet("/{id:long}", async (long id, IDispatcher dispatcher, CancellationToken ct)
             => Results.Ok(await dispatcher.QueryAsync(new GetPurchaseByIdQuery(id), ct)));

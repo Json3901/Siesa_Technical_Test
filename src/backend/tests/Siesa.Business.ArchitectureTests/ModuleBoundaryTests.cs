@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using NetArchTest.Rules;
 
 namespace Siesa.Business.ArchitectureTests;
@@ -36,14 +37,14 @@ public sealed class ModuleBoundaryTests
             .Select(type => type.Namespace)
             .OfType<string>()
             .Where(name => name.StartsWith(ModulesRoot, StringComparison.Ordinal))
-            .Where(name => !name.StartsWith($"{ModulesRoot}{module}.", StringComparison.Ordinal))
+            .Where(name => name != ModulesRoot + module && !name.StartsWith($"{ModulesRoot}{module}.", StringComparison.Ordinal))
             .Where(name => !name.EndsWith(".Contracts", StringComparison.Ordinal))
             .Distinct()
             .Select(name => name + ".")
             .ToArray();
 
         var result = Types.InAssembly(typeof(Application.DependencyInjection).Assembly)
-            .That().ResideInNamespaceStartingWith($"{ModulesRoot}{module}.")
+            .That().ResideInNamespaceMatching($@"^{Regex.Escape(ModulesRoot + module)}(\.|$)")
             .ShouldNot().HaveDependencyOnAny(forbidden)
             .GetResult();
 
