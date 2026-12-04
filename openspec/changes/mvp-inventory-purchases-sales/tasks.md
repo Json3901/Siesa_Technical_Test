@@ -73,7 +73,7 @@
 - [x] **T-301** `[TIER: LOW | Haiku/Flash]` — Entidades `Sale`, `SaleLine`; configuraciones `sales.*`; migración.
 - [x] **T-302** `[TIER: MEDIUM | Sonnet/Standard]` — `IInventoryService.Issue` (RN-03, RN-12).
 - [x] **T-303** `[TIER: MEDIUM | Sonnet/Standard]` — `CreateSale` (congela precio y costo, RN-06; stock insuficiente → 409).
-- [ ] **T-304 (QA)** `[TIER: HIGH | Opus/Pro]` — Test de integración de concurrencia real (RN-08: dos ventas simultáneas del último stock) y de atomicidad multi-ítem.
+- [x] **T-304 (QA)** `[TIER: HIGH | Opus/Pro]` — Test de integración de concurrencia real (RN-08: dos ventas simultáneas del último stock) y de atomicidad multi-ítem.
 - [x] **T-305** `[TIER: MEDIUM | Sonnet/Standard]` — Endpoint, unit tests, tests de infraestructura y frontend del formulario de venta.
 
 ## Incremento 4 (P1) — Consultas · HU-03, HU-04, HU-10, HU-11
@@ -83,11 +83,11 @@
 
 ## Incremento 5 (P2) — Anulaciones · HU-09, HU-07
 - [x] **T-501** `[TIER: MEDIUM | Sonnet/Standard]` — `CancelSale` y `CancelPurchase` con bloqueo del documento, movimientos compensatorios y RN-03/RN-07/RN-12.
-- [ ] **T-502 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Tests (doble anulación, stock insuficiente para revertir, anulaciones concurrentes) y frontend (botón Anular con motivo).
+- [x] **T-502 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Tests (doble anulación, stock insuficiente para revertir, anulaciones concurrentes) y frontend (botón Anular con motivo).
 
 ## Incremento 6 (P3) — Ajustes · HU-05
 - [x] **T-601** `[TIER: MEDIUM | Sonnet/Standard]` — `CreateInventoryAdjustment` (In recalcula costo; Out al costo vigente), endpoint, tests y formulario.
 
 ## Cierre (Gate 3)
-- [ ] **T-901 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Verificación de criterios Given/When/Then, cobertura y tabla de RN → test en `DECISIONS.md`.
-- [ ] **T-902** `[TIER: LOW | Haiku/Flash]` — `README.md` final (pasos, qué funciona, qué quedó pendiente).
+- [x] **T-901 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Verificación de criterios Given/When/Then, cobertura y tabla de RN → test en `DECISIONS.md`.
+- [x] **T-902** `[TIER: LOW | Haiku/Flash]` — `README.md` final (pasos, qué funciona, qué quedó pendiente).

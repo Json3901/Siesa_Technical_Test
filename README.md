@@ -40,15 +40,38 @@ Sistema web para la gestión de inventario, compras y ventas desarrollado con `.
 ## Estado actual
 
 ### Qué funciona
-- [x] Estructura base del repositorio, gobernanza GitHub y CI base.
-- [x] Framework OpenSpec (`openspec/`) y definición de roles multiagente (`.agents/skills/`).
-- [x] Base del backend: monolito modular por capas, dispatcher CQRS propio, Unit of Work, manejo de errores (ProblemDetails), API y PostgreSQL en Docker.
-- [ ] Módulos de negocio (catálogo, inventario, compras, ventas).
-- [x] Base del frontend `React + TypeScript`: layout CoreUI (Bootstrap 5), Clean Architecture, panel de estado del sistema conectado a la API.
-- [ ] Pruebas automatizadas de reglas de negocio críticas.
+Las 11 historias de usuario (HU-01 a HU-11) están implementadas de punta a punta (API, base de datos y pantalla) y probadas:
+
+| Área | Funcionalidad | Pantalla |
+| :--- | :--- | :--- |
+| Catálogo | Productos con SKU único normalizado (HU-01); proveedores y clientes (HU-02); activar/desactivar | *Products*, *Suppliers*, *Customers* |
+| Inventario | Panel con stock, costo promedio, valorización y alerta de stock bajo (HU-03); Stock Ledger por producto con enlace al documento origen (HU-04); ajustes manuales de entrada/salida con motivo (HU-05) | *Inventory* → SKU (ledger) y botón *Adjust* |
+| Compras | Registro con varias líneas y costo promedio ponderado (HU-06); anulación con motivo y movimiento compensatorio (HU-07); listado con filtros y detalle (HU-10) | *Purchases*, *New purchase* |
+| Ventas | Registro con precio y costo congelados y validación de stock (HU-08); anulación con devolución al inventario (HU-09); listado con filtros y detalle (HU-11) | *Sales*, *New sale* |
+
+Garantías de negocio verificadas con pruebas automatizadas (ver la tabla RN → test en `DECISIONS.md` §3):
+- Operaciones atómicas en una sola transacción de PostgreSQL (RN-04): si una línea falla, no cambia nada.
+- Stock nunca negativo y **sin sobreventa concurrente** (RN-03, RN-08): dos ventas simultáneas del último stock → una 201 y otra 409; dos anulaciones simultáneas → una 200 y otra 409.
+- Stock Ledger inmutable (trigger en BD) y anulaciones por compensación (RN-07).
+
+Pruebas al cierre:
+
+| Suite | Pruebas | Cobertura |
+| :--- | :--- | :--- |
+| Backend · unitarias (Application) | 130 | Application 100 % |
+| Backend · Infrastructure (PostgreSQL real con Testcontainers) | 35 | Infrastructure 100 % (sin migraciones) |
+| Backend · integración (un test o más por endpoint) | 52 | Api 96.8 % |
+| Backend · arquitectura (capas y fronteras de módulos) | 9 | — |
+| Frontend · Vitest + Testing Library + MSW | 96 | 97.8 % de líneas (umbral 80 %) |
+
+La base se llena sola en Development con datos de demostración (6 productos, 2 proveedores, 2 clientes y una compra inicial) si no hay productos.
 
 ### Qué quedó pendiente
-- *(Se actualizará antes de la entrega final)*
+- **Fuera de alcance por decisión** (`AGENTS.md`): autenticación/autorización, multiempresa, mensajería distribuida y despliegue en la nube.
+- **Paginación** de listados (el MVP devuelve todo, del más reciente al más antiguo).
+- **Consulta individual de ajustes**: un ajuste se consulta en el Stock Ledger del producto (el `Location` del 201 apunta allí).
+- **T-011 (cobertura en CI):** `coverlet.runsettings` y `scripts/test-backend.ps1` están en `.gitignore`, por lo que el paso de cobertura de `ci.yml` y el paso 3 de este README dependen de archivos locales.
+- Edición de documentos confirmados (por diseño no se editan: se anulan y se registran de nuevo, RN-07).
 
 ## Documentación clave
 - [`DECISIONS.md`](./DECISIONS.md) — Planteamiento, esquema de datos, reglas de negocio, decisiones técnicas y uso de IA.

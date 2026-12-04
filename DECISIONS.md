@@ -47,22 +47,22 @@ erDiagram
 ---
 
 ## 3. Reglas de negocio implementadas
-*(Trazabilidad con `openspec/` y pruebas automatizadas. La columna de tests se completa en la fase de QA)*
+*(Trazabilidad con `openspec/` y pruebas automatizadas. Las pruebas de integración corren contra PostgreSQL real con Testcontainers, incluida la concurrencia.)*
 
 | ID | Regla de negocio | Dónde se aplica | Test que la verifica |
 | :--- | :--- | :--- | :--- |
-| RN-01 | SKU único, sin distinguir mayúsculas ni espacios | Application (normalización en el handler) + `UNIQUE(sku)` | *(QA)* |
-| RN-02 | El stock solo cambia mediante movimientos del Stock Ledger | Application (`IInventoryService.Receive/Issue`, único que modifica `product_stocks`) | *(QA)* |
-| RN-03 | El stock nunca queda negativo | Application (`InventoryService.Issue`) + `CHECK(current_stock >= 0)` | *(QA)* |
-| RN-04 | Documento, stock, costo y ledger en una sola transacción | Application (`TransactionBehavior` del dispatcher) | *(QA)* |
-| RN-05 | Costo promedio ponderado en cada entrada | Application (`WeightedAverageCostCalculator`) | *(QA)* |
-| RN-06 | Precio y costo congelados en cada línea de venta | Application (`CreateSaleHandler`) | *(QA)* |
-| RN-07 | Documentos y movimientos inmutables; anulación por compensación | Application (handlers de anulación) + trigger en BD | *(QA)* |
-| RN-08 | Ventas concurrentes no sobrevenden el último stock | Infrastructure (`ProductStockRepository.GetForUpdateAsync`: `FOR UPDATE` ordenado) | *(QA)* |
-| RN-09 | Cantidades `> 0`, precios y costos `>= 0` | Application (validadores FluentValidation) + `CHECK` en BD | *(QA)* |
-| RN-10 | No operar con productos, proveedores o clientes inactivos | Application (handlers vía `ICatalogLookup`) | *(QA)* |
-| RN-11 | Tipos de movimiento cerrados (`StockMovementType`) | Enum en Domain + `CHECK` en BD | *(QA)* |
-| RN-12 | Las salidas no alteran el costo promedio | Application (`InventoryService.Issue`) | *(QA)* |
+| RN-01 | SKU único, sin distinguir mayúsculas ni espacios | Application (normalización en el handler) + `UNIQUE(sku)` | `ProductHandlerTests.Create_ThrowsConflict_WhenTheSkuAlreadyExists`, `ProductEndpointTests.Post_Returns409_WhenTheSkuIsDuplicated_IgnoringCase` |
+| RN-02 | El stock solo cambia mediante movimientos del Stock Ledger | Application (`IInventoryService.Receive/Issue`, único que modifica `product_stocks`) | `InventoryServiceTests.Receive_AddsStock_RecalculatesTheAverageCost_AndRecordsTheMovement`, `InventoryEndpointTests.GetStockMovements_ListsTheLedgerWithItsDocuments` (último saldo = stock) |
+| RN-03 | El stock nunca queda negativo | Application (`InventoryService.Issue`) + `CHECK(current_stock >= 0)` | `InventoryServiceTests.Issue_Throws409_AndChangesNothing_WhenAnyLineLacksStock`, `StockLedgerPersistenceTests.ProductStocks_CannotGoNegative`, `InventoryAdjustmentEndpointTests.Exit_Returns409_AndChangesNothing_WhenStockIsInsufficient` |
+| RN-04 | Documento, stock, costo y ledger en una sola transacción | Application (`TransactionBehavior` del dispatcher) | `TransactionBehaviorTests.HandleAsync_RollsBackAndRethrows_WhenTheHandlerFails`, `SaleEndpointTests.Post_Returns409_AndChangesNothing_WhenAnyLineLacksStock`, `PurchaseEndpointTests.Post_Returns422_AndKeepsEveryLineUntouched_WhenAProductIsInactive` |
+| RN-05 | Costo promedio ponderado en cada entrada | Application (`WeightedAverageCostCalculator`) | `InventoryServiceTests.WeightedAverageCost_FollowsRn05`, `PurchaseEndpointTests.Post_ConfirmsThePurchase_AndUpdatesStockAndAverageCost`, `InventoryAdjustmentEndpointTests.Adjustments_LoadCorrectAndTakeOutStock_FollowingTheAverageCost` |
+| RN-06 | Precio y costo congelados en cada línea de venta | Application (`CreateSaleHandler`) | `CreateSaleTests.Handle_FreezesPriceAndCost_AndIssuesTheStock`, `SaleEndpointTests.Post_ConfirmsTheSale_FreezingPriceAndCost`, `SaleReadServiceTests.GetById_ReturnsTheFrozenLine_EvenAfterTheCatalogPriceChanges` |
+| RN-07 | Documentos y movimientos inmutables; anulación por compensación | Application (handlers de anulación) + trigger en BD | `StockLedgerPersistenceTests.StockMovements_CannotBeUpdatedOrDeleted`, `CancellationEndpointTests` (anulación por movimiento compensatorio, documento visible como `Cancelled`) |
+| RN-08 | Ventas concurrentes no sobrevenden el último stock | Infrastructure (`ProductStockRepository.GetForUpdateAsync`: `FOR UPDATE` ordenado) | `SaleEndpointTests.Post_ConfirmsExactlyOneOfTwoSimultaneousSalesOfTheLastUnit`, `CancellationEndpointTests.CancelSale_TwiceAtTheSameTime_ReturnsTheUnitsOnlyOnce`, `StockLedgerPersistenceTests.GetForUpdate_BlocksOtherTransactions_UntilTheFirstOneEnds`, `DocumentRepositoryTests.GetForUpdate_BlocksASecondCancellationOfTheSameDocument` |
+| RN-09 | Cantidades `> 0`, precios y costos `>= 0` | Application (validadores FluentValidation) + `CHECK` en BD | `ProductValidatorTests`, `CreatePurchaseTests.Validator_*`, `CreateSaleTests.Validator_*`, `InventoryAdjustmentTests.Validator_RejectsEachInvalidField`, `PurchaseEndpointTests.Post_Returns400_ForInvalidLines_WithoutChangingStock` |
+| RN-10 | No operar con productos, proveedores o clientes inactivos | Application (handlers vía `ICatalogLookup`) | `CatalogLookupTests.GetActiveProducts_Throws422_WhenAProductIsInactive`, `SaleEndpointTests.Post_Returns422_ForInactiveCustomerOrProduct_And404_ForMissingOnes`, `InventoryAdjustmentEndpointTests.Post_Returns400_ForInvalidInput_404_ForMissing_And422_ForInactiveProducts` |
+| RN-11 | Tipos de movimiento cerrados (`StockMovementType`) | Enum en Domain + `CHECK` en BD | `InventoryServiceTests.Receive_RejectsExitTypes`, `InventoryServiceTests.Issue_RejectsEntryTypes`, `StockLedgerPersistenceTests.StockMovements_RequireExactlyOneSourceDocument` |
+| RN-12 | Las salidas no alteran el costo promedio | Application (`InventoryService.Issue`) | `InventoryServiceTests.Issue_RemovesStock_AtTheCurrentAverageCost_WithoutChangingIt`, `CancellationEndpointTests.CancelPurchase_TakesTheUnitsOut_AtTheOriginalCost_KeepingTheAverage` |
 
 ---
 
