@@ -1,3 +1,4 @@
+using System.Globalization;
 using Siesa.Business.Application.Abstractions.Persistence;
 using Siesa.Business.Application.Common;
 using Siesa.Business.Application.Common.Exceptions;
@@ -63,11 +64,11 @@ public sealed class InventoryService(
         var balances = await LockAsync(issues.Select(issue => issue.ProductId).ToList(), cancellationToken);
         var shortages = issues
             .Where(issue => balances[issue.ProductId].CurrentStock < issue.Quantity)
-            .Select(issue => $"product {issue.ProductId} (available {balances[issue.ProductId].CurrentStock}, requested {issue.Quantity})")
+            .Select(issue => $"product '{issue.Label ?? issue.ProductId.ToString(CultureInfo.InvariantCulture)}' (available {balances[issue.ProductId].CurrentStock}, requested {issue.Quantity})")
             .ToList();
         if (shortages.Count > 0)
         {
-            throw new ConflictException("Insufficient stock", $"Not enough stock for {string.Join("; ", shortages)}.");
+            throw new ConflictException("Insufficient stock", $"Insufficient stock for {string.Join("; ", shortages)}.");
         }
 
         var now = clock.GetUtcNow();

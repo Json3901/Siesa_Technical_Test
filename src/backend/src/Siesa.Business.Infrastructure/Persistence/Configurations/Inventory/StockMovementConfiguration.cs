@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Siesa.Business.Domain.Catalog;
 using Siesa.Business.Domain.Inventory;
 using Siesa.Business.Domain.Purchasing;
+using Siesa.Business.Domain.Sales;
 
 namespace Siesa.Business.Infrastructure.Persistence.Configurations.Inventory;
 
@@ -27,5 +28,6 @@ internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<Stoc
         builder.HasIndex(movement => new { movement.ProductId, movement.Id });
         builder.HasOne<Product>().WithMany().HasForeignKey(movement => movement.ProductId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Purchase>().WithMany().HasForeignKey(movement => movement.PurchaseId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Sale>().WithMany().HasForeignKey(movement => movement.SaleId).OnDelete(DeleteBehavior.Restrict);
     }
 }

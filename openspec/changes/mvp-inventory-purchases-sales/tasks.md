@@ -70,11 +70,11 @@
 - [x] **T-207** `[TIER: LOW | Haiku/Flash]` — Semilla de demo (productos, proveedor, cliente y compra semilla vía dispatcher).
 
 ## Incremento 3 (P1) — Ventas · HU-08
-- [ ] **T-301** `[TIER: LOW | Haiku/Flash]` — Entidades `Sale`, `SaleLine`; configuraciones `sales.*`; migración.
-- [ ] **T-302** `[TIER: MEDIUM | Sonnet/Standard]` — `IInventoryService.Issue` (RN-03, RN-12).
-- [ ] **T-303** `[TIER: MEDIUM | Sonnet/Standard]` — `CreateSale` (congela precio y costo, RN-06; stock insuficiente → 409).
+- [x] **T-301** `[TIER: LOW | Haiku/Flash]` — Entidades `Sale`, `SaleLine`; configuraciones `sales.*`; migración.
+- [x] **T-302** `[TIER: MEDIUM | Sonnet/Standard]` — `IInventoryService.Issue` (RN-03, RN-12).
+- [x] **T-303** `[TIER: MEDIUM | Sonnet/Standard]` — `CreateSale` (congela precio y costo, RN-06; stock insuficiente → 409).
 - [ ] **T-304 (QA)** `[TIER: HIGH | Opus/Pro]` — Test de integración de concurrencia real (RN-08: dos ventas simultáneas del último stock) y de atomicidad multi-ítem.
-- [ ] **T-305** `[TIER: MEDIUM | Sonnet/Standard]` — Endpoint, unit tests, tests de infraestructura y frontend del formulario de venta.
+- [x] **T-305** `[TIER: MEDIUM | Sonnet/Standard]` — Endpoint, unit tests, tests de infraestructura y frontend del formulario de venta.
 
 ## Incremento 4 (P1) — Consultas · HU-03, HU-04, HU-10, HU-11
 - [ ] **T-401** `[TIER: MEDIUM | Sonnet/Standard]` — Read services y queries: resumen de inventario (valorización, stock bajo), Stock Ledger por producto, lista/detalle de compras y ventas.

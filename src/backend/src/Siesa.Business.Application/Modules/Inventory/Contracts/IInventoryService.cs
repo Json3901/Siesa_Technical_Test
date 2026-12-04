@@ -15,8 +15,11 @@ public sealed record StockSource(long? PurchaseId, long? SaleId, long? Inventory
 /// <summary>Units entering stock at a given unit cost.</summary>
 public sealed record StockReceipt(long ProductId, int Quantity, decimal UnitCost);
 
-/// <summary>Units leaving stock. A null unit cost means "the current average cost" (RN-12).</summary>
-public sealed record StockIssue(long ProductId, int Quantity, decimal? UnitCost = null);
+/// <summary>
+/// Units leaving stock. A null unit cost means "the current average cost" (RN-12).
+/// The label (usually the SKU) names the product in the insufficient-stock message.
+/// </summary>
+public sealed record StockIssue(long ProductId, int Quantity, decimal? UnitCost = null, string? Label = null);
 
 /// <summary>What the ledger recorded for one product.</summary>
 public sealed record StockMovementResult(long ProductId, int Quantity, decimal UnitCost, int BalanceAfter, decimal AverageCostAfter);

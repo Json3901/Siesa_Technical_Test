@@ -6,6 +6,7 @@ using Siesa.Business.Application.Modules.Catalog.Partners;
 using Siesa.Business.Application.Modules.Catalog.Products;
 using Siesa.Business.Application.Modules.Inventory.Services;
 using Siesa.Business.Application.Modules.Purchasing;
+using Siesa.Business.Application.Modules.Sales;
 using Siesa.Business.Infrastructure.Persistence;
 using Siesa.Business.Infrastructure.Persistence.ReadServices;
 using Siesa.Business.Infrastructure.Persistence.Repositories;
@@ -38,6 +39,9 @@ public static class DependencyInjection
 
         // Purchasing
         services.AddScoped<IPurchaseReadService, PurchaseReadService>();
+
+        // Sales
+        services.AddScoped<ISaleReadService, SaleReadService>();
 
         services.AddHealthChecks().AddDbContextCheck<BusinessDbContext>("database");
 

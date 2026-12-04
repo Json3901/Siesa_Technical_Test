@@ -122,13 +122,13 @@ public sealed class InventoryServiceTests
         // RN-03: never negative; the whole document is rejected.
         var enough = new ProductStock { Id = 1, CurrentStock = 10 };
         var short_ = new ProductStock { Id = 2, CurrentStock = 1 };
-        GivenStocks(enough, short_);
+        GivenStocks(enough, short_, new ProductStock { Id = 3, CurrentStock = 0 });
 
         var error = await Assert.ThrowsAsync<ConflictException>(() => Service.IssueAsync(
-            StockMovementType.SaleOut, StockSource.Sale(1), [new StockIssue(1, 5), new StockIssue(2, 3)]));
+            StockMovementType.SaleOut, StockSource.Sale(1), [new StockIssue(1, 5), new StockIssue(2, 3, Label: "MOU-1"), new StockIssue(3, 9)]));
 
         Assert.Equal("Insufficient stock", error.Title);
-        Assert.Contains("product 2 (available 1, requested 3)", error.Message);
+        Assert.Equal("Insufficient stock for product 'MOU-1' (available 1, requested 3); product '3' (available 0, requested 9).", error.Message);
         Assert.Equal(10, enough.CurrentStock);
         Assert.Empty(_recorded);
     }

@@ -1,4 +1,4 @@
-import { cilBasket, cilPeople, cilSpeedometer, cilTags, cilTruck } from '@coreui/icons'
+import { cilBasket, cilCart, cilPeople, cilSpeedometer, cilTags, cilTruck } from '@coreui/icons'
 import type { ReactNode } from 'react'
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 
@@ -43,6 +43,12 @@ export const appRoutes: AppRoute[] = [
     name: 'New purchase',
     icon: cilBasket,
     element: lazy(() => import('../pages/purchases/NewPurchasePage')),
+  },
+  {
+    path: '/sales/new',
+    name: 'New sale',
+    icon: cilCart,
+    element: lazy(() => import('../pages/sales/NewSalePage')),
   },
 ]
 
