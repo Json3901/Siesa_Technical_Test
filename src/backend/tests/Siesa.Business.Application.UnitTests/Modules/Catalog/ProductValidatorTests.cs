@@ -42,6 +42,14 @@ public sealed class ProductValidatorTests
     }
 
     [Fact]
+    public void Create_ReportsBlankFieldsOnce()
+    {
+        var result = new CreateProductValidator().Validate(new CreateProductCommand("  ", "  ", 1m, 0));
+
+        Assert.Equal(["Name is required.", "SKU is required."], result.Errors.Select(error => error.ErrorMessage).Order());
+    }
+
+    [Fact]
     public void Update_AcceptsAValidCommand()
         => Assert.True(new UpdateProductValidator().Validate(new UpdateProductCommand(1, "Laptop", 1m, 1)).IsValid);
 

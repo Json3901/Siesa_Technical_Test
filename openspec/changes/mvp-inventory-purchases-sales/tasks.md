@@ -31,7 +31,7 @@
 - [x] **T-007** `[TIER: MEDIUM | Sonnet/Standard]` — Api: `Program.cs`, `IExceptionHandler` → `ProblemDetails` (400/404/409/422 y SQLSTATE 23505/23514), OpenAPI + Scalar, migración automática en Development.
 - [x] **T-008** `[TIER: LOW | Haiku/Flash]` — `docker-compose.yml` con PostgreSQL 17 y cadena de conexión en `appsettings.Development.json`.
 - [x] **T-009 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Unit tests del dispatcher, behaviors, `Money` y excepciones (100 %); tests de `UnitOfWork` con Testcontainers *(los de `Repository<T>` y la traducción de errores de PostgreSQL se completan en T-105, porque requieren una entidad)*; fixture compartido de PostgreSQL; `WebApplicationFactory` base para integración.
-- [ ] **T-010 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Tests de arquitectura (NetArchTest): dependencias entre capas *(hecho)*; la regla de módulos solo vía `Contracts` se agrega cuando exista el primer contrato (T-115).
+- [x] **T-010 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Tests de arquitectura (NetArchTest): dependencias entre capas *(hecho)*; la regla de módulos solo vía `Contracts` se agrega cuando exista el primer contrato (T-115).
 - [ ] **T-011** `[TIER: LOW | Haiku/Flash]` — Cobertura: `coverlet.runsettings` (excluye `Migrations/`), script de umbrales y actualización de `ci.yml`.
 
 ### Frontend
@@ -52,11 +52,11 @@
 - [x] **T-106** `[TIER: MEDIUM | Sonnet/Standard]` — Frontend: puerto, caso de uso, repositorio HTTP, páginas de lista/crear/editar/activar + tests.
 
 ### HU-02: Gestión de Proveedores y Clientes
-- [ ] **T-111** `[TIER: LOW | Haiku/Flash]` — Entidades, configuraciones y migración de `catalog.suppliers` y `catalog.customers`.
-- [ ] **T-112** `[TIER: LOW | Haiku/Flash]` — Commands/queries/endpoints CRUD + desactivación (siguiendo el patrón de HU-01).
-- [ ] **T-113 (QA)** `[TIER: LOW | Haiku/Flash]` — Unit tests, tests de infraestructura e integración por endpoint.
-- [ ] **T-114** `[TIER: LOW | Haiku/Flash]` — Frontend: páginas de proveedores y clientes + tests.
-- [ ] **T-115** `[TIER: MEDIUM | Sonnet/Standard]` — `ICatalogLookup` (contrato para que otros módulos validen productos/terceros activos, RN-10) + tests.
+- [x] **T-111** `[TIER: LOW | Haiku/Flash]` — Entidades, configuraciones y migración de `catalog.suppliers` y `catalog.customers`.
+- [x] **T-112** `[TIER: LOW | Haiku/Flash]` — Commands/queries/endpoints CRUD + desactivación (siguiendo el patrón de HU-01).
+- [x] **T-113 (QA)** `[TIER: LOW | Haiku/Flash]` — Unit tests, tests de infraestructura e integración por endpoint.
+- [x] **T-114** `[TIER: LOW | Haiku/Flash]` — Frontend: páginas de proveedores y clientes + tests.
+- [x] **T-115** `[TIER: MEDIUM | Sonnet/Standard]` — `ICatalogLookup` (contrato para que otros módulos validen productos/terceros activos, RN-10) + tests.
 
 ---
 

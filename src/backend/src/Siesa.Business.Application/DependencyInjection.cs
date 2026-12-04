@@ -5,6 +5,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Siesa.Business.Application.Abstractions.Messaging;
 using Siesa.Business.Application.Common.Behaviors;
 using Siesa.Business.Application.Common.Dispatching;
+using Siesa.Business.Application.Modules.Catalog.Contracts;
+using Siesa.Business.Application.Modules.Catalog.Services;
 using Siesa.Business.Application.Modules.Inventory.Contracts;
 using Siesa.Business.Application.Modules.Inventory.Services;
 
@@ -29,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(TransactionBehavior<,>));
 
         // Module services exposed as contracts to other modules
+        services.AddScoped<ICatalogLookup, CatalogLookup>();
         services.AddScoped<IInventoryService, InventoryService>();
 
         return services;

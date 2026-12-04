@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Siesa.Business.Application.Abstractions.Persistence;
+using Siesa.Business.Application.Modules.Catalog.Partners;
 using Siesa.Business.Application.Modules.Catalog.Products;
 using Siesa.Business.Infrastructure.Persistence;
 using Siesa.Business.Infrastructure.Persistence.ReadServices;
@@ -28,6 +29,7 @@ public static class DependencyInjection
         // Catalog
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IProductReadService, ProductReadService>();
+        services.AddScoped(typeof(IPartnerReadService<>), typeof(PartnerReadService<>));
 
         services.AddHealthChecks().AddDbContextCheck<BusinessDbContext>("database");
 

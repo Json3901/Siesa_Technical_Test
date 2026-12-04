@@ -8,4 +8,7 @@ public sealed class ProductRepository(BusinessDbContext context) : Repository<Pr
 {
     public Task<bool> ExistsBySkuAsync(string normalizedSku, CancellationToken cancellationToken = default)
         => Set.AnyAsync(product => product.Sku == normalizedSku, cancellationToken);
+
+    public async Task<IReadOnlyList<Product>> GetByIdsAsync(IReadOnlyCollection<long> ids, CancellationToken cancellationToken = default)
+        => await Set.Where(product => ids.Contains(product.Id)).ToListAsync(cancellationToken);
 }

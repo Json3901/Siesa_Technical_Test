@@ -20,6 +20,8 @@ public sealed record ProductDto(
 public interface IProductRepository : IRepository<Product>
 {
     Task<bool> ExistsBySkuAsync(string normalizedSku, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Product>> GetByIdsAsync(IReadOnlyCollection<long> ids, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Read-side projections of products (CQRS queries).</summary>

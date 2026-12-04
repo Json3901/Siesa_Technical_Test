@@ -15,11 +15,9 @@ public sealed class CreateProductValidator : AbstractValidator<CreateProductComm
 {
     public CreateProductValidator()
     {
-        RuleFor(command => command.Sku).NotEmpty().WithMessage("SKU is required.")
-            .Must(sku => sku is null || sku.Trim().Length > 0).WithMessage("SKU is required.")
+        RuleFor(command => command.Sku).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("SKU is required.")
             .MaximumLength(ProductRules.SkuMaxLength);
-        RuleFor(command => command.Name).NotEmpty().WithMessage("Name is required.")
-            .Must(name => name is null || name.Trim().Length > 0).WithMessage("Name is required.")
+        RuleFor(command => command.Name).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("Name is required.")
             .MaximumLength(ProductRules.NameMaxLength);
         RuleFor(command => command.SalePrice).GreaterThanOrEqualTo(0).WithMessage("Sale price must be greater than or equal to 0.");
         RuleFor(command => command.MinStockThreshold).GreaterThanOrEqualTo(0).WithMessage("Minimum stock threshold must be greater than or equal to 0.");
@@ -74,8 +72,7 @@ public sealed class UpdateProductValidator : AbstractValidator<UpdateProductComm
 {
     public UpdateProductValidator()
     {
-        RuleFor(command => command.Name).NotEmpty().WithMessage("Name is required.")
-            .Must(name => name is null || name.Trim().Length > 0).WithMessage("Name is required.")
+        RuleFor(command => command.Name).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("Name is required.")
             .MaximumLength(ProductRules.NameMaxLength);
         RuleFor(command => command.SalePrice).GreaterThanOrEqualTo(0).WithMessage("Sale price must be greater than or equal to 0.");
         RuleFor(command => command.MinStockThreshold).GreaterThanOrEqualTo(0).WithMessage("Minimum stock threshold must be greater than or equal to 0.");

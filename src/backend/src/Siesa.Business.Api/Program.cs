@@ -25,6 +25,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapHealthChecks("/api/health");
 app.MapProductEndpoints();
+app.MapPartnerEndpoints();
 
 await app.RunAsync();
 
