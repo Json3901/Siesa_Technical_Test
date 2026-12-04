@@ -2,7 +2,7 @@
 
 - **Change ID:** `mvp-inventory-purchases-sales`
 - **Autor:** Agente PO
-- **Estado:** `draft` *(pendiente de aprobación en Gate 1)*
+- **Estado:** `approved` *(Gate 1 aprobado por el humano el 2026-12-04)*
 
 ## 1. Problema / Necesidad de Negocio
 Construir un sistema web usable desde el navegador que permita a una pequeña o mediana empresa gestionar su catálogo de productos, registrar compras a proveedores, registrar ventas a clientes y mantener un control exacto y auditable de su inventario mediante un **Stock Ledger** (libro de movimientos de inventario, equivalente al Kardex de la terminología contable) sin inconsistencias de stock ni pérdida de información histórica.

@@ -5,34 +5,64 @@ Documento vivo que consolida el planteamiento, modelo de datos, reglas de negoci
 ---
 
 ## 1. Planteamiento y descomposición del problema
-*(Completado en fase PO + Analista a partir de `openspec/`)*
 
-- **Objetivo del MVP:** ...
-- **Módulos priorizados:** Catálogo, Inventario (Stock Ledger), Compras, Ventas.
-- **Fuera de alcance deliberado:** Autenticación, multitenancy, mensajería distribuida, despliegue cloud.
+- **Cómo entendí el problema:** el enunciado no fija pantallas ni funciones; lo que define a un sistema de inventario, compras y ventas es que **el stock sea siempre correcto y explicable**. Por eso el eje del diseño no son las pantallas sino un libro de movimientos (**Stock Ledger**) por el que pasa todo cambio de stock, con reglas que impiden que el inventario quede negativo, inconsistente o sin trazabilidad.
+- **Objetivo del MVP:** un flujo completo y demostrable *catálogo → compra → stock y costo → venta → anulación*, con reglas de negocio sólidas y probadas, antes que muchas funciones a medias.
+- **Descomposición:** 4 módulos (`catalog`, `inventory`, `purchases`, `sales`), 11 historias de usuario (HU-01 a HU-11) con criterios Given/When/Then y 12 reglas de negocio (RN-01 a RN-12). Detalle en `openspec/changes/mvp-inventory-purchases-sales/`.
+- **Priorización:** incrementos demostrables (P1 catálogo → compras → ventas → consultas; P2 anulaciones; P3 ajustes). Cada incremento cierra con código, pruebas y commit.
+- **Método de trabajo:** Spec-Driven Development (OpenSpec) con puertas de aprobación humana: alcance (Gate 1), arquitectura y datos (Gate 2) y verificación (Gate 3).
+- **Fuera de alcance deliberado:** autenticación, multiempresa, varias bodegas, impuestos, multimoneda, mensajería distribuida y despliegue en la nube.
 
 ---
 
 ## 2. Esquema de datos
-*(Completado en fase Arquitecto)*
+*(Diseño completo, con columnas y constraints, en `openspec/changes/mvp-inventory-purchases-sales/design.md`)*
 
 ### Entidades y relaciones
-- ...
+Cada módulo tiene su propio schema de PostgreSQL (`catalog`, `inventory`, `purchasing`, `sales`) dentro de una sola base y un solo `DbContext`.
+
+- **Catálogo (`catalog`):** `products` (SKU único normalizado, precio de venta, umbral de stock mínimo), `suppliers` y `customers` (desactivables, nunca se borran).
+- **Saldo de inventario (`inventory`):** `product_stocks` (1:1 con productos): saldo materializado `current_stock` / `average_cost` que solo cambia mediante movimientos del ledger. Es la fila que se bloquea para controlar la concurrencia.
+- **Documentos (`purchasing`, `sales`):** `purchases` → `purchase_lines` y `sales` → `sale_lines` (1:N). Cada documento nace `Confirmed` y solo puede pasar a `Cancelled`. Las líneas de venta congelan `unit_price` y `unit_cost_snapshot`. `UNIQUE(documento, producto)` impide productos repetidos.
+- **Ajustes (`inventory`):** `inventory_adjustments`, un producto por ajuste, con motivo obligatorio.
+- **Stock Ledger (`inventory`):** `stock_movements`, solo inserción (un trigger bloquea `UPDATE`/`DELETE`). Cada movimiento tiene un tipo del enumerado cerrado `StockMovementType`, saldo y costo promedio resultantes, y **exactamente un** documento origen (tres FK opcionales + `CHECK num_nonnulls = 1`).
 
 ### Diagrama ER
 ```mermaid
 erDiagram
-    %% Se completará con el esquema aprobado en openspec/
+    SUPPLIERS ||--o{ PURCHASES : "supplies"
+    CUSTOMERS ||--o{ SALES : "buys"
+    PURCHASES ||--|{ PURCHASE_LINES : "contains"
+    SALES ||--|{ SALE_LINES : "contains"
+    PRODUCTS ||--|| PRODUCT_STOCKS : "has balance"
+    PRODUCTS ||--o{ PURCHASE_LINES : "is purchased in"
+    PRODUCTS ||--o{ SALE_LINES : "is sold in"
+    PRODUCTS ||--o{ INVENTORY_ADJUSTMENTS : "is adjusted by"
+    PRODUCTS ||--o{ STOCK_MOVEMENTS : "has"
+    PURCHASES ||--o{ STOCK_MOVEMENTS : "originates"
+    SALES ||--o{ STOCK_MOVEMENTS : "originates"
+    INVENTORY_ADJUSTMENTS ||--|| STOCK_MOVEMENTS : "originates"
 ```
 
 ---
 
 ## 3. Reglas de negocio implementadas
-*(Trazabilidad directa con `openspec/specs/` y pruebas automatizadas)*
+*(Trazabilidad con `openspec/` y pruebas automatizadas. La columna de tests se completa en la fase de QA)*
 
 | ID | Regla de negocio | Dónde se aplica | Test que la verifica |
 | :--- | :--- | :--- | :--- |
-| RN-01 | *(Pendiente)* | | |
+| RN-01 | SKU único, sin distinguir mayúsculas ni espacios | Application (normalización en el handler) + `UNIQUE(sku)` | *(QA)* |
+| RN-02 | El stock solo cambia mediante movimientos del Stock Ledger | Application (`IInventoryService.Receive/Issue`, único que modifica `product_stocks`) | *(QA)* |
+| RN-03 | El stock nunca queda negativo | Application (`InventoryService.Issue`) + `CHECK(current_stock >= 0)` | *(QA)* |
+| RN-04 | Documento, stock, costo y ledger en una sola transacción | Application (`TransactionBehavior` del dispatcher) | *(QA)* |
+| RN-05 | Costo promedio ponderado en cada entrada | Application (`WeightedAverageCostCalculator`) | *(QA)* |
+| RN-06 | Precio y costo congelados en cada línea de venta | Application (`CreateSaleHandler`) | *(QA)* |
+| RN-07 | Documentos y movimientos inmutables; anulación por compensación | Application (handlers de anulación) + trigger en BD | *(QA)* |
+| RN-08 | Ventas concurrentes no sobrevenden el último stock | Infrastructure (`ProductStockRepository.GetForUpdateAsync`: `FOR UPDATE` ordenado) | *(QA)* |
+| RN-09 | Cantidades `> 0`, precios y costos `>= 0` | Application (validadores FluentValidation) + `CHECK` en BD | *(QA)* |
+| RN-10 | No operar con productos, proveedores o clientes inactivos | Application (handlers vía `ICatalogLookup`) | *(QA)* |
+| RN-11 | Tipos de movimiento cerrados (`StockMovementType`) | Enum en Domain + `CHECK` en BD | *(QA)* |
+| RN-12 | Las salidas no alteran el costo promedio | Application (`InventoryService.Issue`) | *(QA)* |
 
 ---
 
@@ -48,7 +78,21 @@ erDiagram
 | Costo en ajustes y anulaciones: las entradas (`PurchaseIn`, `SaleCancelIn`, `AdjustmentIn`) recalculan el costo promedio ponderado; las salidas (`SaleOut`, `PurchaseCancelOut`, `AdjustmentOut`) no lo modifican y se registran al costo vigente o al costo original del documento (RN-05, RN-11, RN-12). | Método de costo promedio ponderado móvil, simple de explicar y de probar. | Recalcular el promedio en salidas (no es correcto para el promedio ponderado); FIFO/LIFO (fuera del alcance de 24 h). |
 | **Priorizar por incrementos demostrables en lugar de recortar alcance** (P1 catálogo → compras → ventas → consultas; P2 anulaciones; P3 ajustes). Ver §6 de `proposal.md`. | El enunciado valora más algo pequeño que funcione bien que algo grande a medias. Cada incremento cierra con código, pruebas y commit, de modo que en cualquier momento hay un sistema funcionando y lo no alcanzado queda declarado como pendiente. | Recortar HU de la spec desde el inicio (pierde el diseño completo del dominio); implementar por capas (toda la BD, luego toda la API, luego todo el frontend), que no deja nada demostrable hasta el final. |
 | Consulta de compras y ventas como HU propias (HU-10, HU-11) y datos semilla para la demo. | Sin lista y detalle de documentos no hay dónde anular ni cómo verificar los precios congelados; sin semilla, la demo arranca vacía. | Dejar la consulta implícita en las HU de registro. |
-| *(Más decisiones en fase Arquitecto)* | | |
+| Bloqueo pesimista `SELECT ... FOR UPDATE` de `inventory.product_stocks`, ordenado por id de producto, dentro de la transacción (RN-08). | Resultado determinista ante ventas simultáneas (una se confirma, la otra recibe 409) sin lógica de reintento; el orden por id evita interbloqueos. | Concurrencia optimista con `xmin` y reintentos; nivel de aislamiento `SERIALIZABLE` global. |
+| Saldo materializado en `inventory.product_stocks` (1:1 con productos), actualizado en la misma transacción que el movimiento del ledger. | Permite bloquear y validar un único valor; el módulo Inventario es dueño del stock y el bloqueo no interfiere con la edición del catálogo. | Calcular el stock sumando el ledger en cada consulta; guardar el stock dentro de `catalog.products`. |
+| Integridad en la base de datos como segunda barrera (`CHECK`, `UNIQUE`, FK reales en el ledger, trigger de inmutabilidad). | Si un bug del código salta una regla, PostgreSQL la frena. | Validar solo en código; referencia polimórfica sin FK en el ledger. |
+| **Arquitectura backend: Monolito Modular con Clean Architecture en N capas** (Presentación, Aplicación, Infraestructura, Dominio), **Minimal APIs**, **CQRS con un dispatcher/mediator propio** (sin MediatR) y **repositorio genérico con Unit of Work**, sobre EF Core 10 + Npgsql. *Decisión propia, no negociable (Gate 2).* | Un MVP no debe quedar sin capacidad de crecer: los módulos (catálogo, inventario, compras, ventas) quedan aislados y pueden evolucionar o extraerse; las capas separan las reglas de negocio de los detalles técnicos; CQRS separa escrituras transaccionales de lecturas; el dispatcher propio evita depender de una librería con licencia comercial y deja explícito el pipeline (validación, transacción). | Arquitectura de 2 proyectos (`Domain` + `Api` con slices por feature) propuesta por la IA; MediatR. |
+| **Estructura del monolito modular:** un proyecto por capa (`Domain`, `Application`, `Infrastructure`, `Api`) con los módulos como carpetas dentro de cada capa; los límites entre capas y entre módulos se verifican con pruebas de arquitectura (NetArchTest). Los módulos se comunican solo mediante contratos (`Contracts`) de forma síncrona y en proceso. *Contrapropuesta de la IA aceptada por el humano.* | Separación por capas garantizada por el compilador y separación por módulos garantizada por pruebas, sin el costo de ~19 proyectos. | Un proyecto por módulo y por capa. |
+| **Un solo `DbContext` con un schema de PostgreSQL por módulo.** *Contrapropuesta de la IA aceptada por el humano.* | Una venta toca Sales e Inventory: con un solo contexto la transacción es nativa (RN-04) y los datos de cada módulo quedan separados por schema. | Un `DbContext` por módulo (exige compartir conexión y transacción manualmente). |
+| **Dominio con entidades, enums y elementos propios del negocio; reglas de negocio, commands, queries, servicios y DTOs en Application; Infrastructure solo con acceso a la base de datos.** *Decisión propia.* | Las reglas quedan en una sola capa, testeable con unit tests y mocks de los repositorios, sin depender de la base de datos. | Dominio rico con las reglas dentro de las entidades (propuesto inicialmente por la IA). |
+| Pipeline del dispatcher: `ValidationBehavior` (FluentValidation) para todo y `TransactionBehavior` solo para commands; repositorios específicos que extienden al genérico y *read services* para las queries. *Contrapropuesta de la IA aceptada.* | RN-04 se resuelve en un único punto; Application no depende de EF (sin `IQueryable`); las lecturas se proyectan directo a DTO. | Transacciones en cada handler; exponer `IQueryable` desde el repositorio genérico. |
+| Pruebas de integración con Testcontainers (PostgreSQL real). | Las reglas de transacción, bloqueo y constraints solo se verifican contra el motor real. | EF InMemory o SQLite (no soportan `FOR UPDATE` ni las mismas constraints). |
+| **Frontend con Clean Architecture** (dominio, aplicación, infraestructura y presentación) aplicando SOLID al máximo posible. *Decisión propia.* | Las reglas y casos de uso de la UI no dependen de React ni del cliente HTTP; las dependencias se invierten mediante interfaces, lo que facilita las pruebas. | Componentes que llaman directamente a la API. |
+| **UI con Bootstrap 5 sobre el template CoreUI Free React Admin Template (licencia MIT).** *Bootstrap: decisión propia; CoreUI: contrapropuesta de la IA aceptada.* | Base visual de dashboard profesional, compatible con Bootstrap y con una licencia que permite publicarlo en un repositorio público (ver §7). | Apex Dashboard (de pago, Next.js + Tailwind/shadcn, licencia que prohíbe redistribuir); Mantine; layout propio con react-bootstrap. |
+| Migraciones y semilla automáticas al arrancar en Development; el stock semilla entra por una compra real. | Menos pasos en el README; la semilla respeta las mismas reglas (RN-02, RN-05). | Script SQL manual; insertar stock directo en la tabla. |
+| **Calidad obligatoria por HU:** pruebas unitarias con xUnit al **100 % de cobertura en las capas de Aplicación e Infraestructura** del backend; **una prueba de integración por cada endpoint** creado; **mínimo 80 % de cobertura en el frontend React**. Las pruebas se escriben junto con cada HU, no al final. *Decisión propia.* | Las reglas de negocio son el 30 % de la evaluación: cada una debe quedar demostrada por pruebas; cada endpoint queda probado de punta a punta. | Probar solo las reglas críticas al final del desarrollo. |
+| Medición de cobertura: se excluyen solo `Migrations/` y el `ModelSnapshot` generados por EF Core (`[ExcludeFromCodeCoverage]`). Infrastructure se prueba contra PostgreSQL real con Testcontainers. El CI falla si no se cumplen los umbrales. *Contrapropuesta de la IA aceptada.* | Es código generado por la herramienta, no escrito por el equipo; sin esta exclusión el 100 % no es alcanzable ni significativo. | Medir también el código generado; probar Infrastructure con EF InMemory. |
+| *(Detalle completo de trade-offs en `design.md` §5)* | | |
 
 ---
 
@@ -72,4 +116,13 @@ Se estructuró un flujo multiagente con aprobación humana (*Human-in-the-Loop*)
 | Fase / Fecha | Qué delegué a la IA | Qué revisé manualmente | En qué se equivocó la IA y cómo se corrigió |
 | :--- | :--- | :--- | :--- |
 | Fase PO / Analista | Redacción de `proposal.md` y de las HU-01 a HU-09 con criterios Given/When/Then. | Revisión de las specs contra el enunciado y entre sí. | Códigos HTTP ambiguos (`409 / 422`) en el ajuste de salida → se fijó `409`. Redacción confusa sobre líneas duplicadas → se reescribió la regla explícita de rechazo. No se definía el costo de los ajustes ni el efecto de las anulaciones sobre el costo promedio → RN-11 y RN-12. El Stock Ledger de HU-04 no cubría todos los tipos de movimiento → se añadió un escenario con los seis tipos. |
+| Fase Arquitecto (Gate 2) | Primera versión de `design.md`: esquema, arquitectura, contratos API y restricciones. | Arquitectura propuesta contra el estándar de trabajo propio. | La IA propuso un backend de 2 proyectos sin repositorios ni mediator, priorizando la velocidad. **Se rechazó en el Gate 2**: se impuso Monolito Modular + Clean Architecture N capas + CQRS con dispatcher propio + repositorio genérico con UoW, para que el MVP pueda crecer. También se fijaron las metas de cobertura de pruebas. |
+| Fase Arquitecto (template UI) | Verificar el template de dashboard solicitado (Apex Dashboard). | Licencia y stack del template. | La IA verificó que Apex Dashboard es de pago, está construido sobre Next.js 16 + Tailwind/shadcn (no Bootstrap) y su licencia prohíbe redistribuirlo, lo cual choca con publicarlo en un repositorio público. Se escaló al humano, que aceptó la contrapropuesta de usar CoreUI Free React Admin Template (MIT, Bootstrap 5). |
 | Andamiaje | Generación de la estructura OpenSpec, los roles de agentes y la gobernanza. | Consistencia de nombres y referencias. | Referencias a `DECISIONES.md` cuando el archivo es `DECISIONS.md`; la convención de specs del orquestador (`hu-*.md`) contradecía la del analista (`<module>.md`) → se unificó en un archivo por módulo. |
+
+---
+
+## 7. Código y recursos de terceros
+| Recurso | Uso en el proyecto | Licencia |
+| :--- | :--- | :--- |
+| [CoreUI Free React Admin Template](https://github.com/coreui/coreui-free-react-admin-template) | Base del layout del frontend (sidebar, header, estilos Bootstrap). Se eliminaron sus vistas de ejemplo; las páginas del sistema son propias. | MIT |
