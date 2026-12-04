@@ -22,7 +22,7 @@ public sealed record CancelPurchaseCommand(long PurchaseId, string Reason) : ICo
 
 public sealed class CancelPurchaseValidator : AbstractValidator<CancelPurchaseCommand>
 {
-    public CancelPurchaseValidator() => RuleFor(command => command.Reason).ValidCancellationReason();
+    public CancelPurchaseValidator() => RuleFor(command => command.Reason).ValidReason();
 }
 
 public sealed class CancelPurchaseHandler(

@@ -185,6 +185,62 @@ namespace Siesa.Business.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Siesa.Business.Domain.Inventory.InventoryAdjustment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("product_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("type");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("unit_cost");
+
+                    b.HasKey("Id")
+                        .HasName("pk_inventory_adjustments");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_inventory_adjustments_product_id");
+
+                    b.ToTable("inventory_adjustments", "inventory", t =>
+                        {
+                            t.HasCheckConstraint("ck_inventory_adjustments_quantity", "quantity > 0");
+
+                            t.HasCheckConstraint("ck_inventory_adjustments_reason", "length(trim(reason)) > 0");
+
+                            t.HasCheckConstraint("ck_inventory_adjustments_type", "type IN ('In', 'Out')");
+
+                            t.HasCheckConstraint("ck_inventory_adjustments_unit_cost", "unit_cost >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Siesa.Business.Domain.Inventory.ProductStock", b =>
                 {
                     b.Property<long>("Id")
@@ -270,6 +326,9 @@ namespace Siesa.Business.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_stock_movements");
+
+                    b.HasIndex("InventoryAdjustmentId")
+                        .HasDatabaseName("ix_stock_movements_inventory_adjustment_id");
 
                     b.HasIndex("PurchaseId")
                         .HasDatabaseName("ix_stock_movements_purchase_id");
@@ -511,6 +570,16 @@ namespace Siesa.Business.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Siesa.Business.Domain.Inventory.InventoryAdjustment", b =>
+                {
+                    b.HasOne("Siesa.Business.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inventory_adjustments_products_product_id");
+                });
+
             modelBuilder.Entity("Siesa.Business.Domain.Inventory.ProductStock", b =>
                 {
                     b.HasOne("Siesa.Business.Domain.Catalog.Product", null)
@@ -523,6 +592,12 @@ namespace Siesa.Business.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Siesa.Business.Domain.Inventory.StockMovement", b =>
                 {
+                    b.HasOne("Siesa.Business.Domain.Inventory.InventoryAdjustment", null)
+                        .WithMany()
+                        .HasForeignKey("InventoryAdjustmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_stock_movements_inventory_adjustments_inventory_adjustment_");
+
                     b.HasOne("Siesa.Business.Domain.Catalog.Product", null)
                         .WithMany()
                         .HasForeignKey("ProductId")

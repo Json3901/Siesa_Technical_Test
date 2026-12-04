@@ -34,6 +34,7 @@ app.MapHealthChecks("/api/health");
 app.MapProductEndpoints();
 app.MapPartnerEndpoints();
 app.MapInventoryEndpoints();
+app.MapInventoryAdjustmentEndpoints();
 app.MapPurchaseEndpoints();
 app.MapSaleEndpoints();
 

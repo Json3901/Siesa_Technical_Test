@@ -21,7 +21,7 @@ public sealed record CancelSaleCommand(long SaleId, string Reason) : ICommand<Sa
 
 public sealed class CancelSaleValidator : AbstractValidator<CancelSaleCommand>
 {
-    public CancelSaleValidator() => RuleFor(command => command.Reason).ValidCancellationReason();
+    public CancelSaleValidator() => RuleFor(command => command.Reason).ValidReason();
 }
 
 public sealed class CancelSaleHandler(

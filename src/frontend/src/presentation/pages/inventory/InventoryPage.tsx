@@ -1,5 +1,7 @@
 import {
+  CAlert,
   CBadge,
+  CButton,
   CCard,
   CCardBody,
   CCardHeader,
@@ -16,15 +18,17 @@ import {
   CTableHeaderCell,
   CTableRow,
 } from '@coreui/react'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { totalInventoryValue } from '../../../domain/inventory/Inventory'
+import type { AdjustmentDraft } from '../../../application/use-cases/inventory/inventoryUseCases'
+import { totalInventoryValue, type InventoryAdjustment, type InventoryItem } from '../../../domain/inventory/Inventory'
 import { useDependencies } from '../../../di/dependenciesContext'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { formatCost, formatMoney } from '../../formatting'
+import { AdjustmentModal } from './AdjustmentModal'
 
-/** HU-03: stock, average cost, valuation and low-stock alerts. */
+/** HU-03: stock, average cost, valuation and low-stock alerts. HU-05: manual adjustments. */
 export default function InventoryPage() {
   const { inventory } = useDependencies()
   const [search, setSearch] = useState('')
@@ -34,6 +38,22 @@ export default function InventoryPage() {
     queryKey: ['products', 'inventory', { search, lowStockOnly }],
     queryFn: () => inventory.list({ search, lowStockOnly }),
   })
+  const queryClient = useQueryClient()
+  const [adjusting, setAdjusting] = useState<InventoryItem | null>(null)
+  const [recorded, setRecorded] = useState<InventoryAdjustment | null>(null)
+  const adjust = useMutation({
+    mutationFn: (draft: AdjustmentDraft) => inventory.adjust(draft),
+    onSuccess: (adjustment) => {
+      setRecorded(adjustment)
+      setAdjusting(null)
+      return queryClient.invalidateQueries({ queryKey: ['products'] })
+    },
+  })
+  const openAdjustment = (item: InventoryItem) => {
+    adjust.reset()
+    setRecorded(null)
+    setAdjusting(item)
+  }
 
   return (
     <CCard className="mb-4">
@@ -60,6 +80,12 @@ export default function InventoryPage() {
           </CCol>
         </CRow>
 
+        {recorded && (
+          <CAlert color="success" role="status">
+            Adjustment <strong>{recorded.number}</strong> recorded for {recorded.sku}: stock {recorded.balanceAfter}, average cost{' '}
+            {formatCost(recorded.averageCostAfter)}.
+          </CAlert>
+        )}
         <ErrorAlert error={error} />
         {isPending && <CSpinner size="sm" role="status" aria-label="Loading inventory" />}
         {items && items.length === 0 && <p className="text-body-secondary mb-0">No products found.</p>}
@@ -74,6 +100,7 @@ export default function InventoryPage() {
                 <CTableHeaderCell className="text-end">Average cost</CTableHeaderCell>
                 <CTableHeaderCell className="text-end">Inventory value</CTableHeaderCell>
                 <CTableHeaderCell>Alert</CTableHeaderCell>
+                <CTableHeaderCell />
               </CTableRow>
             </CTableHead>
             <CTableBody>
@@ -94,6 +121,13 @@ export default function InventoryPage() {
                   <CTableDataCell>
                     <CBadge color={item.lowStock ? 'danger' : 'success'}>{item.lowStock ? 'Low stock' : 'OK'}</CBadge>
                   </CTableDataCell>
+                  <CTableDataCell className="text-end">
+                    {item.isActive && (
+                      <CButton color="link" size="sm" onClick={() => openAdjustment(item)} aria-label={`Adjust ${item.sku}`}>
+                        Adjust
+                      </CButton>
+                    )}
+                  </CTableDataCell>
                 </CTableRow>
               ))}
             </CTableBody>
@@ -105,12 +139,21 @@ export default function InventoryPage() {
                 <CTableHeaderCell className="text-end" data-testid="inventory-total">
                   {formatMoney(totalInventoryValue(items))}
                 </CTableHeaderCell>
-                <CTableDataCell />
+                <CTableDataCell colSpan={2} />
               </CTableRow>
             </CTableFoot>
           </CTable>
         )}
       </CCardBody>
+      {adjusting && (
+        <AdjustmentModal
+          item={adjusting}
+          saving={adjust.isPending}
+          error={adjust.error}
+          onSubmit={(draft) => adjust.mutate(draft)}
+          onClose={() => setAdjusting(null)}
+        />
+      )}
     </CCard>
   )
 }

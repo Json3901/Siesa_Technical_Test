@@ -29,5 +29,6 @@ internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<Stoc
         builder.HasOne<Product>().WithMany().HasForeignKey(movement => movement.ProductId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Purchase>().WithMany().HasForeignKey(movement => movement.PurchaseId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Sale>().WithMany().HasForeignKey(movement => movement.SaleId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<InventoryAdjustment>().WithMany().HasForeignKey(movement => movement.InventoryAdjustmentId).OnDelete(DeleteBehavior.Restrict);
     }
 }

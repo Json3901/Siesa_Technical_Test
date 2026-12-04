@@ -35,6 +35,31 @@ export interface StockMovement {
   createdAt: string
 }
 
+export type AdjustmentType = 'In' | 'Out'
+
+/** Manual adjustment as sent to the API (HU-05). Exits carry no cost: they use the average (RN-12). */
+export interface NewInventoryAdjustment {
+  productId: number
+  type: AdjustmentType
+  quantity: number
+  unitCost: number | null
+  reason: string
+}
+
+export interface InventoryAdjustment {
+  id: number
+  number: string
+  productId: number
+  sku: string
+  type: AdjustmentType
+  quantity: number
+  unitCost: number
+  reason: string
+  balanceAfter: number
+  averageCostAfter: number
+  createdAt: string
+}
+
 const inboundTypes: ReadonlySet<StockMovementType> = new Set(['PurchaseIn', 'SaleCancelIn', 'AdjustmentIn'])
 
 /** Movements that add units to stock. */

@@ -86,7 +86,7 @@
 - [ ] **T-502 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Tests (doble anulación, stock insuficiente para revertir, anulaciones concurrentes) y frontend (botón Anular con motivo).
 
 ## Incremento 6 (P3) — Ajustes · HU-05
-- [ ] **T-601** `[TIER: MEDIUM | Sonnet/Standard]` — `CreateInventoryAdjustment` (In recalcula costo; Out al costo vigente), endpoint, tests y formulario.
+- [x] **T-601** `[TIER: MEDIUM | Sonnet/Standard]` — `CreateInventoryAdjustment` (In recalcula costo; Out al costo vigente), endpoint, tests y formulario.
 
 ## Cierre (Gate 3)
 - [ ] **T-901 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Verificación de criterios Given/When/Then, cobertura y tabla de RN → test en `DECISIONS.md`.
