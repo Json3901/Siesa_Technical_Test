@@ -1,4 +1,4 @@
-import { cilSpeedometer } from '@coreui/icons'
+import { cilSpeedometer, cilTags } from '@coreui/icons'
 import type { ReactNode } from 'react'
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 
@@ -19,6 +19,12 @@ export const appRoutes: AppRoute[] = [
     name: 'Dashboard',
     icon: cilSpeedometer,
     element: lazy(() => import('../pages/dashboard/DashboardPage')),
+  },
+  {
+    path: '/products',
+    name: 'Products',
+    icon: cilTags,
+    element: lazy(() => import('../pages/products/ProductsPage')),
   },
 ]
 

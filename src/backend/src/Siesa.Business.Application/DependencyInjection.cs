@@ -1,9 +1,12 @@
 using System.Reflection;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Siesa.Business.Application.Abstractions.Messaging;
 using Siesa.Business.Application.Common.Behaviors;
 using Siesa.Business.Application.Common.Dispatching;
+using Siesa.Business.Application.Modules.Inventory.Contracts;
+using Siesa.Business.Application.Modules.Inventory.Services;
 
 namespace Siesa.Business.Application;
 
@@ -17,12 +20,16 @@ public static class DependencyInjection
     {
         var assembly = typeof(DependencyInjection).Assembly;
 
+        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IDispatcher, Dispatcher>();
         services.AddRequestHandlers(assembly);
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
 
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(TransactionBehavior<,>));
+
+        // Module services exposed as contracts to other modules
+        services.AddScoped<IInventoryService, InventoryService>();
 
         return services;
     }

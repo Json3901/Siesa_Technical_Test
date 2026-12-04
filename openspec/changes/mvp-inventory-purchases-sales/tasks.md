@@ -44,12 +44,12 @@
 ## Incremento 1 (P1) — Catálogo
 
 ### HU-01: Gestión de Productos
-- [ ] **T-101** `[TIER: LOW | Haiku/Flash]` — Entidades `Product` y `ProductStock`; configuraciones EF (`catalog.products`, `inventory.product_stocks`) con constraints; migración.
-- [ ] **T-102** `[TIER: MEDIUM | Sonnet/Standard]` — Commands `CreateProduct` (normaliza SKU, RN-01; crea `ProductStock` en 0 vía `IInventoryService.InitializeStock`), `UpdateProduct`, `SetProductStatus` con validadores (RN-09).
-- [ ] **T-103** `[TIER: LOW | Haiku/Flash]` — Queries `GetProducts` (búsqueda, estado) y `GetProductById` con read service.
-- [ ] **T-104** `[TIER: LOW | Haiku/Flash]` — Endpoints `/api/products`.
-- [ ] **T-105 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Unit tests (RN-01, RN-09), tests de infraestructura (unique, checks) y de integración por endpoint (201, 409 por SKU duplicado, 400, 404).
-- [ ] **T-106** `[TIER: MEDIUM | Sonnet/Standard]` — Frontend: puerto, caso de uso, repositorio HTTP, páginas de lista/crear/editar/activar + tests.
+- [x] **T-101** `[TIER: LOW | Haiku/Flash]` — Entidades `Product` y `ProductStock`; configuraciones EF (`catalog.products`, `inventory.product_stocks`) con constraints; migración.
+- [x] **T-102** `[TIER: MEDIUM | Sonnet/Standard]` — Commands `CreateProduct` (normaliza SKU, RN-01; crea `ProductStock` en 0 vía `IInventoryService.InitializeStock`), `UpdateProduct`, `SetProductStatus` con validadores (RN-09).
+- [x] **T-103** `[TIER: LOW | Haiku/Flash]` — Queries `GetProducts` (búsqueda, estado) y `GetProductById` con read service.
+- [x] **T-104** `[TIER: LOW | Haiku/Flash]` — Endpoints `/api/products`.
+- [x] **T-105 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Unit tests (RN-01, RN-09), tests de infraestructura (unique, checks) y de integración por endpoint (201, 409 por SKU duplicado, 400, 404).
+- [x] **T-106** `[TIER: MEDIUM | Sonnet/Standard]` — Frontend: puerto, caso de uso, repositorio HTTP, páginas de lista/crear/editar/activar + tests.
 
 ### HU-02: Gestión de Proveedores y Clientes
 - [ ] **T-111** `[TIER: LOW | Haiku/Flash]` — Entidades, configuraciones y migración de `catalog.suppliers` y `catalog.customers`.

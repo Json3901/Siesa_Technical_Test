@@ -1,4 +1,5 @@
 using Scalar.AspNetCore;
+using Siesa.Business.Api.Endpoints.Catalog;
 using Siesa.Business.Api.ErrorHandling;
 using Siesa.Business.Application;
 using Siesa.Business.Infrastructure;
@@ -23,6 +24,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapHealthChecks("/api/health");
+app.MapProductEndpoints();
 
 await app.RunAsync();
 

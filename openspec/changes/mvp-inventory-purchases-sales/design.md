@@ -222,7 +222,7 @@ src/backend/
 - `IRepository<T>`: `GetByIdAsync`, `AddAsync`, `Update`, `ExistsAsync`. No expone `IQueryable` (Application no depende de EF).
 - Repositorios específicos que extienden el genérico para lo que no es genérico: `IProductRepository.ExistsBySkuAsync`, `IProductStockRepository.GetForUpdateAsync(ids)` (bloqueo de RN-08), `IPurchaseRepository.GetForUpdateAsync(id)` (bloqueo al anular), etc.
 - **Lado de lectura de CQRS:** las queries usan *read services* (`IInventoryReadService`, `IPurchaseReadService`, ...) implementados en Infrastructure con proyecciones directas a DTO, sin pasar por el repositorio genérico ni cargar entidades.
-- `IUnitOfWork`: `SaveChangesAsync`, `BeginTransactionAsync`, `CommitAsync`, `RollbackAsync`. Lo usa solo el `TransactionBehavior`.
+- `IUnitOfWork`: `SaveChangesAsync`, `BeginTransactionAsync`, `CommitAsync`, `RollbackAsync`. Solo el `TransactionBehavior` abre, confirma o revierte; los handlers pueden hacer `SaveChangesAsync` dentro de la transacción (restricción #3).
 
 **Librerías:** EF Core 10 + `Npgsql.EntityFrameworkCore.PostgreSQL`, `EFCore.NamingConventions`, FluentValidation, `Microsoft.AspNetCore.OpenApi` + Scalar. Pruebas: xUnit, NSubstitute, Testcontainers.PostgreSql, `Microsoft.AspNetCore.Mvc.Testing`, NetArchTest.Rules, coverlet + ReportGenerator.
 
@@ -326,7 +326,7 @@ Sin paginación en el MVP; listados del más reciente al más antiguo.
 
 1. **Capas:** el Dominio no contiene reglas; **toda regla de negocio vive en Application** (handlers, validadores y servicios). Infrastructure solo accede a la BD. Api solo traduce HTTP ↔ dispatcher. Las pruebas de arquitectura deben fallar si se viola.
 2. **Módulos:** un módulo no referencia clases internas de otro; solo su carpeta `Contracts`. Prohibido acceder a tablas de otro módulo desde un repositorio o read service ajeno, salvo los read services de consulta explícitamente documentados (p. ej. el detalle de venta muestra SKU y nombre del producto).
-3. **Transacciones (RN-04):** toda escritura pasa por un command; el `TransactionBehavior` es el único que abre y confirma transacciones. Prohibido llamar `SaveChanges` o `Commit` desde handlers.
+3. **Transacciones (RN-04):** toda escritura pasa por un command; el `TransactionBehavior` es el único que abre, confirma (`Commit`) o revierte transacciones. Un handler **puede** llamar `IUnitOfWork.SaveChangesAsync` dentro de la transacción activa cuando necesita los ids generados por la base (p. ej. crear el producto y luego su `ProductStock`); nunca llama `Begin`, `Commit` ni `Rollback`. *(Ajuste durante HU-01, ver DECISIONS.md.)*
 4. **Concurrencia (RN-08):** antes de leer stock, `IProductStockRepository.GetForUpdateAsync(ids)` ejecuta `SELECT ... FROM inventory.product_stocks WHERE product_id = ANY(@ids) ORDER BY product_id FOR UPDATE`. Aplica a ventas, compras y ajustes. Para anular, se bloquea primero el documento (`FOR UPDATE`) y luego los stocks.
 5. **Stock (RN-02):** solo `IInventoryService` (Receive/Issue) modifica `product_stocks`, y siempre inserta el `StockMovement` correspondiente en la misma transacción.
 6. **Inmutabilidad (RN-07):** sin endpoints ni métodos de repositorio para borrar o editar documentos confirmados o movimientos; una anulación solo cambia `status`, `cancelled_at` y `cancellation_reason`.
