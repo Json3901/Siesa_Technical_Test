@@ -106,14 +106,19 @@ erDiagram
 | `stock_movements` nace con las tres columnas de documento (`purchase_id`, `sale_id`, `inventory_adjustment_id`) y el `CHECK num_nonnulls = 1`; las FK a ventas y ajustes se agregan cuando existan esas tablas. Número de documento visible `PUR-000001` / `SAL-000001` derivado del id. | El ledger queda completo desde el primer incremento sin migraciones que cambien su forma. | Columna polimórfica `source_type` + `source_id` sin FK. |
 | Costo unitario de compra con máximo 2 decimales (validado); el costo promedio se guarda con 4 (RN-05). | Coincide con `numeric(18,2)` de `purchase_lines` y evita redondeos silenciosos. | Aceptar más decimales y redondear sin avisar. |
 | Migraciones de EF Core generadas en Docker con `scripts/add-migration.ps1` y un `IDesignTimeDbContextFactory`. | `dotnet ef` tampoco puede cargar los ensamblados en el equipo por Smart App Control; el script corre la herramienta en el SDK de .NET 10 y copia solo la carpeta `Migrations`. | Escribir las migraciones a mano. |
-| *(Detalle completo de trade-offs en `design.md` §5)* | | |
+
+Detalle completo de alternativas y trade-offs en `design.md` §5.
 
 ---
 
 ## 5. Supuestos de negocio
 - Moneda única (sin multimoneda ni tasas de cambio).
 - Una sola bodega / almacén lógico.
-- *(Agregar supuestos aprobados en fase PO)*
+- Cantidades en unidades enteras positivas; precios, costos e importes con 2 decimales y costo promedio con 4 decimales internos.
+- Las compras y ventas se confirman en un solo paso (sin borradores): nacen en estado `Confirmed` y solo pueden pasar a `Cancelled`.
+- Anular una compra no recalcula retroactivamente el costo de ventas ya ocurridas; solo revierte el stock si hay disponibilidad (RN-03).
+- El sistema arranca con datos semilla (6 productos, 2 proveedores, 2 clientes y una compra inicial); el stock semilla entra por el Stock Ledger, nunca editando el saldo.
+- Todos estos supuestos fueron aprobados en la fase PO (`proposal.md` §5).
 
 ---
 
