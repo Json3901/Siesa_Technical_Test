@@ -34,7 +34,7 @@ jobs:
         run: |
           dotnet restore
           dotnet build --no-restore --configuration Release
-          dotnet test --no-build --configuration Release --verbosity normal
+          dotnet test --no-build --configuration Release --settings coverlet.runsettings --collect:"XPlat Code Coverage" --verbosity normal
 
   frontend:
     name: Frontend (React + TypeScript)
@@ -64,4 +64,6 @@ jobs:
         working-directory: src/frontend
         run: |
           npm ci
+          npm run lint
           npm run build
+          npm run coverage

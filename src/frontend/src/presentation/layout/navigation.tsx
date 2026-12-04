@@ -1,0 +1,26 @@
+import { cilSpeedometer } from '@coreui/icons'
+import type { ReactNode } from 'react'
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+
+export interface AppRoute {
+  path: string
+  name: string
+  icon: string[]
+  element: LazyExoticComponent<ComponentType> | ComponentType
+}
+
+/**
+ * Single source of truth for routes and sidebar entries.
+ * Each business module adds its pages here as its user stories are implemented.
+ */
+export const appRoutes: AppRoute[] = [
+  {
+    path: '/dashboard',
+    name: 'Dashboard',
+    icon: cilSpeedometer,
+    element: lazy(() => import('../pages/dashboard/DashboardPage')),
+  },
+]
+
+export const findRouteName = (pathname: string): ReactNode =>
+  appRoutes.find((route) => route.path === pathname)?.name ?? null

@@ -35,9 +35,9 @@
 - [ ] **T-011** `[TIER: LOW | Haiku/Flash]` — Cobertura: `coverlet.runsettings` (excluye `Migrations/`), script de umbrales y actualización de `ci.yml`.
 
 ### Frontend
-- [ ] **T-012** `[TIER: LOW | Haiku/Flash]` — Incorporar CoreUI Free React Admin Template en `src/frontend` (sin vistas de ejemplo), migrar a TypeScript, proxy `/api` en Vite.
-- [ ] **T-013** `[TIER: MEDIUM | Sonnet/Standard]` — Estructura Clean Architecture (`domain`, `application`, `infrastructure`, `presentation`, `di`), cliente HTTP tipado con parseo de `ProblemDetails`, `DependenciesProvider`, TanStack Query.
-- [ ] **T-014 (QA)** `[TIER: LOW | Haiku/Flash]` — Vitest + RTL + MSW con umbral de cobertura 80 %; tests del cliente HTTP.
+- [x] **T-012** `[TIER: LOW | Haiku/Flash]` — Proyecto Vite + React + TypeScript con el layout de CoreUI Free React Admin Template portado a TSX (sin Redux ni vistas de ejemplo), proxy `/api` en Vite.
+- [x] **T-013** `[TIER: MEDIUM | Sonnet/Standard]` — Estructura Clean Architecture (`domain`, `application`, `infrastructure`, `presentation`, `di`), cliente HTTP tipado con parseo de `ProblemDetails`, `DependenciesProvider`, TanStack Query.
+- [x] **T-014 (QA)** `[TIER: LOW | Haiku/Flash]` — Vitest + RTL + MSW con umbral de cobertura 80 %; tests del cliente HTTP.
 
 ---
 

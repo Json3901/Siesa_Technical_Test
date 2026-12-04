@@ -23,11 +23,17 @@ Sistema web para la gestión de inventario, compras y ventas desarrollado con `.
    npm install
    npm run dev
    ```
+   - Abrir http://localhost:5173 (Vite redirige `/api` a la API en el puerto 5127).
 3. **Pruebas automatizadas del backend** (unitarias, de Infrastructure, de integración y de arquitectura, con informe de cobertura)
    ```powershell
    ./scripts/test-backend.ps1
    ```
    El informe HTML queda en `TestResults/coverage/index.html`.
+4. **Pruebas del frontend** (Vitest + React Testing Library + MSW, umbral de cobertura 80 %)
+   ```powershell
+   cd src/frontend
+   npm run coverage
+   ```
 
 **Sin Docker para la API:** con .NET 10 SDK y un PostgreSQL local, ajustar `ConnectionStrings:BusinessDb` en `src/backend/src/Siesa.Business.Api/appsettings.Development.json` y ejecutar `dotnet run --project src/backend/src/Siesa.Business.Api`.
 
@@ -38,7 +44,7 @@ Sistema web para la gestión de inventario, compras y ventas desarrollado con `.
 - [x] Framework OpenSpec (`openspec/`) y definición de roles multiagente (`.agents/skills/`).
 - [x] Base del backend: monolito modular por capas, dispatcher CQRS propio, Unit of Work, manejo de errores (ProblemDetails), API y PostgreSQL en Docker.
 - [ ] Módulos de negocio (catálogo, inventario, compras, ventas).
-- [ ] Frontend `React + TypeScript`.
+- [x] Base del frontend `React + TypeScript`: layout CoreUI (Bootstrap 5), Clean Architecture, panel de estado del sistema conectado a la API.
 - [ ] Pruebas automatizadas de reglas de negocio críticas.
 
 ### Qué quedó pendiente
