@@ -1,0 +1,52 @@
+# Proposal: MVP Sistema de Inventario, Compras y Ventas
+
+- **Change ID:** `mvp-inventory-purchases-sales`
+- **Autor:** Agente PO
+- **Estado:** `draft` *(pendiente de aprobación en Gate 1)*
+
+## 1. Problema / Necesidad de Negocio
+Construir un sistema web usable desde el navegador que permita a una pequeña o mediana empresa gestionar su catálogo de productos, registrar compras a proveedores, registrar ventas a clientes y mantener un control exacto y auditable de su inventario (Stock Ledger) sin inconsistencias de stock ni pérdida de información histórica.
+
+## 2. Alcance Incluido (MVP)
+Se prioriza un alcance acotado, completo de punta a punta y con reglas de negocio sólidas:
+1. **Catálogo maestro:**
+   - Gestión de **Productos** (SKU único, nombre, precio de venta, estado activo/inactivo; el stock y el costo promedio son derivados y de solo lectura).
+   - Gestión básica de **Proveedores** y **Clientes**.
+2. **Inventario y Stock Ledger:**
+   - Consulta de stock actual, costo promedio ponderado y valorización de inventario por producto.
+   - Consulta de historial inmutable de movimientos (**Stock Ledger**) por producto.
+   - Registro de **Ajustes manuales de inventario** (entrada/salida con motivo obligatorio, útil para inventario inicial o conteo físico).
+3. **Compras:**
+   - Registro y confirmación de órdenes de compra a proveedores (incrementa stock, recalcula costo promedio ponderado y genera movimientos de entrada en el Stock Ledger).
+   - Anulación de compras confirmadas mediante movimientos compensatorios (sin borrar registros).
+4. **Ventas:**
+   - Registro y confirmación de ventas a clientes (valida stock disponible en transacción atómica, congela precio y costo histórico, descuenta stock y genera movimientos de salida en el Stock Ledger).
+   - Anulación de ventas confirmadas mediante movimientos compensatorios que restauran el stock.
+
+## 3. Fuera de Alcance Explícito (Non-Goals)
+Alineado con las restricciones del enunciado y el presupuesto de tiempo (24h):
+- Autenticación, usuarios, roles y permisos.
+- Multiempresa (*multitenancy*) y múltiples bodegas/almacenes.
+- Impuestos complejos (IVA diferenciado, retenciones), descuentos escalonados o facturación electrónica.
+- Multimoneda y tasas de cambio.
+- Mensajería asíncrona, eventos distribuidos o despliegue en la nube.
+- Edición de compras o ventas ya confirmadas (en un ERP se anulan mediante compensación, no se mutan).
+
+## 4. Invariantes / Reglas de Negocio Clave
+- **RN-01 (Unicidad de SKU):** No pueden existir dos productos con el mismo SKU (comparación insensible a mayúsculas/minúsculas).
+- **RN-02 (Integridad del stock — Solo mediante movimientos):** El stock de un producto jamás se edita directamente desde el catálogo; solo cambia a través de compras confirmadas, ventas confirmadas, anulaciones o ajustes manuales registrados en el Stock Ledger.
+- **RN-03 (Prohibición de stock negativo):** Ninguna operación (venta, ajuste de salida o anulación de compra) puede dejar el stock de un producto menor a `0`.
+- **RN-04 (Atomicidad transaccional):** Confirmar o anular una compra/venta debe actualizar la cabecera, los detalles, el stock/costo de todos los productos afectados y el Stock Ledger dentro de una única transacción atómica.
+- **RN-05 (Costo Promedio Ponderado):** Al confirmar una compra, el costo promedio del producto se recalcula como:
+  `nuevo_costo = ((stock_actual * costo_actual) + (cantidad_compra * costo_unitario)) / (stock_actual + cantidad_compra)`.
+- **RN-06 (Congelación de precios y costos históricos):** Cada línea de venta guarda el `unitPrice` aplicado y el `unitCostSnapshot` vigente al confirmarse; cambios futuros en el catálogo no alteran ventas pasadas.
+- **RN-07 (Inmutabilidad y anulaciones compensatorias):** Los documentos confirmados y los movimientos del Stock Ledger nunca se eliminan físicamente. Una anulación cambia el estado a `Cancelled` y genera movimientos inversos trazables.
+- **RN-08 (Control de concurrencia):** Si dos ventas simultáneas intentan consumir el último stock disponible de un mismo producto, solo una puede confirmarse y la otra debe rechazarse con error de conflicto/stock insuficiente.
+- **RN-09 (Validación de cantidades y montos):** Las cantidades en líneas de compra, venta o ajuste deben ser estrictamente mayores a `0`; los precios y costos unitarios deben ser mayores o iguales a `0`.
+- **RN-10 (Catálogo activo):** No se pueden crear compras ni ventas utilizando productos, proveedores o clientes inactivos.
+
+## 5. Supuestos de Negocio
+- El sistema opera con **una única bodega lógica** y **una única moneda** (valores numéricos con precisión decimal fija).
+- Las cantidades de inventario son **enteros positivos** (unidades discretas); los precios y costos manejan 2 decimales (`NUMERIC(18,2)`), y el costo promedio hasta 4 decimales internos (`NUMERIC(18,4)`).
+- Al crear una compra o venta desde la UI del MVP, se puede confirmar directamente en un solo flujo (con soporte en modelo para estados `Confirmed` y `Cancelled`, evitando fricción innecesaria de borradores salvo que se requiera).
+- Al anular una compra, no se recalcula retroactivamente el costo promedio de ventas ya ocurridas; solo se revierte el stock si hay disponibilidad suficiente (`RN-03`).

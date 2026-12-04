@@ -1,0 +1,60 @@
+# Especificación Funcional: Ventas
+
+- **Change ID:** `mvp-inventory-purchases-sales`
+- **Módulo:** `sales`
+- **Autor:** Agente Analista
+
+---
+
+## HU-08: Registrar y Confirmar Venta
+**Como** vendedor  
+**Quiero** registrar una venta a un cliente seleccionando productos y cantidades  
+**Para** despachar mercancía validando existencias en tiempo real y conservar los precios históricos de la operación.
+
+### Reglas de negocio asociadas
+- **RN-02, RN-03, RN-04, RN-06, RN-08, RN-09, RN-10.**
+
+### Criterios de Aceptación (Given / When / Then)
+1. **Confirmación de venta y congelación de precios/costos**
+   - **Given** un cliente activo y un producto activo con `currentStock=10`, `salePrice=200.00` y `averageCost=120.00`
+   - **When** registro una venta de `quantity=3`
+   - **Then** en una transacción atómica:
+     - Se crea la venta en estado `Confirmed` con `totalAmount=600.00`.
+     - La línea guarda `unitPrice=200.00` y `unitCostSnapshot=120.00`.
+     - `currentStock` baja a `7` y se inserta un movimiento `SaleOut` en el Stock Ledger con `balanceAfter=7`.
+   - **And** si posteriormente se cambia `salePrice` del producto a `250.00`, al consultar esta venta sigue mostrando `unitPrice=200.00` y `totalAmount=600.00` (`RN-06`).
+2. **Rechazo por stock insuficiente (y atomicidad multi-ítem)**
+   - **Given** el producto A tiene `currentStock=10` y el producto B tiene `currentStock=2`
+   - **When** intento registrar una venta con `A: 3` y `B: 5`
+   - **Then** el sistema rechaza toda la venta con `409 Conflict` (`"Insufficient stock for product B..."`) y el stock de A permanece en `10` sin ningún movimiento creado (`RN-03`, `RN-04`).
+3. **Control de concurrencia en ventas simultáneas**
+   - **Given** un producto tiene `currentStock=1`
+   - **When** dos solicitudes simultáneas intentan vender `quantity=1` del mismo producto
+   - **Then** exactamente una venta se confirma (dejando `currentStock=0`) y la segunda es rechazada con `409 Conflict` (`RN-08`).
+4. **Rechazo de cliente o producto inactivo**
+   - **Given** el cliente o alguno de los productos está inactivo
+   - **When** intento registrar la venta
+   - **Then** el sistema rechaza la operación con `422 Unprocessable Entity` (`RN-10`).
+
+---
+
+## HU-09: Anular Venta Confirmada
+**Como** vendedor o supervisor  
+**Quiero** anular una venta confirmada indicando un motivo  
+**Para** devolver el stock al inventario con trazabilidad completa en el Stock Ledger.
+
+### Reglas de negocio asociadas
+- **RN-04, RN-07.**
+
+### Criterios de Aceptación (Given / When / Then)
+1. **Anulación exitosa de venta**
+   - **Given** existe una venta confirmada de `quantity=3` del producto A y actualmente `currentStock=7`
+   - **When** anulo la venta con `reason="Customer returned order"`
+   - **Then** en una transacción atómica:
+     - La venta pasa a estado `Cancelled` registrando `cancelledAt` y `cancellationReason`.
+     - `currentStock` sube a `10`.
+     - Se inserta un movimiento compensatorio `SaleCancelIn` de `quantity=3` y `balanceAfter=10`.
+2. **Doble anulación prohibida**
+   - **Given** una venta ya está en estado `Cancelled`
+   - **When** intento anularla nuevamente
+   - **Then** el sistema responde `409 Conflict` sin alterar el inventario.
