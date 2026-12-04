@@ -63,3 +63,32 @@
    - **Given** una venta ya está en estado `Cancelled`
    - **When** intento anularla nuevamente
    - **Then** el sistema responde `409 Conflict` sin alterar el inventario.
+
+---
+
+## HU-11: Consultar Ventas
+**Como** vendedor o supervisor
+**Quiero** listar las ventas registradas y ver el detalle de cada una
+**Para** revisar lo vendido con sus precios históricos y, si corresponde, anular una venta desde su detalle.
+
+### Reglas de negocio asociadas
+- **RN-06:** El detalle muestra los precios y costos congelados al confirmar la venta, no los vigentes en el catálogo.
+- **RN-07:** Las ventas anuladas siguen siendo visibles, con su estado `Cancelled`, fecha y motivo de anulación.
+
+### Criterios de Aceptación (Given / When / Then)
+1. **Listado de ventas**
+   - **Given** existen ventas en estado `Confirmed` y `Cancelled`
+   - **When** consulto el listado de ventas
+   - **Then** el sistema las devuelve ordenadas de la más reciente a la más antigua con número/identificador, fecha, cliente, `totalAmount` y `status`.
+2. **Filtros del listado**
+   - **Given** existen ventas de varios clientes y estados
+   - **When** filtro por cliente y/o por estado
+   - **Then** el listado devuelve únicamente las ventas que cumplen todos los filtros aplicados.
+3. **Detalle de una venta con precios históricos**
+   - **Given** existe una venta confirmada con `unitPrice=200.00` y luego el `salePrice` del producto cambió a `250.00`
+   - **When** consulto el detalle de la venta
+   - **Then** cada línea muestra producto (SKU y nombre), `quantity`, `unitPrice=200.00` y subtotal, y la cabecera conserva su `totalAmount` original (`RN-06`).
+4. **Venta inexistente**
+   - **Given** no existe una venta con el identificador solicitado
+   - **When** consulto su detalle
+   - **Then** el sistema responde `404 Not Found`.

@@ -63,3 +63,31 @@
    - **Given** una compra ya tiene estado `Cancelled`
    - **When** intento anularla nuevamente
    - **Then** el sistema responde `409 Conflict` sin alterar inventario.
+
+---
+
+## HU-10: Consultar Compras
+**Como** encargado de compras
+**Quiero** listar las compras registradas y ver el detalle de cada una
+**Para** revisar lo que ingresó al inventario y, si corresponde, anular una compra desde su detalle.
+
+### Reglas de negocio asociadas
+- **RN-07:** Las compras anuladas siguen siendo visibles, con su estado `Cancelled`, fecha y motivo de anulación.
+
+### Criterios de Aceptación (Given / When / Then)
+1. **Listado de compras**
+   - **Given** existen compras en estado `Confirmed` y `Cancelled`
+   - **When** consulto el listado de compras
+   - **Then** el sistema las devuelve ordenadas de la más reciente a la más antigua con número/identificador, fecha, proveedor, `totalAmount` y `status`.
+2. **Filtros del listado**
+   - **Given** existen compras de varios proveedores y estados
+   - **When** filtro por proveedor y/o por estado
+   - **Then** el listado devuelve únicamente las compras que cumplen todos los filtros aplicados.
+3. **Detalle de una compra**
+   - **Given** existe una compra con dos líneas
+   - **When** consulto su detalle
+   - **Then** el sistema muestra la cabecera (proveedor, fecha, estado, `totalAmount` y, si aplica, `cancelledAt` y `cancellationReason`) y cada línea con producto (SKU y nombre), `quantity`, `unitCost` y subtotal.
+4. **Compra inexistente**
+   - **Given** no existe una compra con el identificador solicitado
+   - **When** consulto su detalle
+   - **Then** el sistema responde `404 Not Found`.

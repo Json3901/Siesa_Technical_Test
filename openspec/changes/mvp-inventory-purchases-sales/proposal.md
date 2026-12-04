@@ -20,9 +20,11 @@ Se prioriza un alcance acotado, completo de punta a punta y con reglas de negoci
 3. **Compras:**
    - Registro y confirmación de órdenes de compra a proveedores (incrementa stock, recalcula costo promedio ponderado y genera movimientos de entrada en el Stock Ledger).
    - Anulación de compras confirmadas mediante movimientos compensatorios (sin borrar registros).
+   - Consulta de compras registradas (lista con filtros y detalle con sus líneas).
 4. **Ventas:**
    - Registro y confirmación de ventas a clientes (valida stock disponible en transacción atómica, congela precio y costo histórico, descuenta stock y genera movimientos de salida en el Stock Ledger).
    - Anulación de ventas confirmadas mediante movimientos compensatorios que restauran el stock.
+   - Consulta de ventas registradas (lista con filtros y detalle con sus líneas).
 
 ## 3. Fuera de Alcance Explícito (Non-Goals)
 Alineado con las restricciones del enunciado y el presupuesto de tiempo (24h):
@@ -64,3 +66,18 @@ Alineado con las restricciones del enunciado y el presupuesto de tiempo (24h):
 - Las cantidades de inventario son **enteros positivos** (unidades discretas); los precios y costos manejan 2 decimales (`NUMERIC(18,2)`), y el costo promedio hasta 4 decimales internos (`NUMERIC(18,4)`).
 - Al crear una compra o venta desde la UI del MVP, se puede confirmar directamente en un solo flujo (con soporte en modelo para estados `Confirmed` y `Cancelled`, evitando fricción innecesaria de borradores salvo que se requiera).
 - Al anular una compra, no se recalcula retroactivamente el costo promedio de ventas ya ocurridas; solo se revierte el stock si hay disponibilidad suficiente (`RN-03`).
+- El sistema incluye **datos semilla** (productos, un proveedor y un cliente de ejemplo) para poder probarlo y demostrarlo desde el primer arranque. El stock inicial de la semilla se carga mediante movimientos del Stock Ledger, nunca editando el stock directamente (`RN-02`).
+
+## 6. Priorización e Incrementos de Entrega
+No se recorta el alcance: se **ordena por prioridad** en incrementos que siempre dejan un sistema demostrable. Cada incremento se cierra con código backend + frontend, pruebas automatizadas de sus reglas de negocio y commit antes de empezar el siguiente. Lo que no se alcance a implementar se declara en la sección "Qué quedó pendiente" del `README.md`.
+
+| Prioridad | Incremento | HU | Resultado demostrable | RN cubiertas |
+| :--- | :--- | :--- | :--- | :--- |
+| **P1 — Núcleo** | 1. Catálogo | HU-01, HU-02 | Crear, editar y desactivar productos, proveedores y clientes | RN-01, RN-02, RN-09, RN-10 |
+| | 2. Compras | HU-06 | Una compra sube el stock y recalcula el costo promedio | RN-04, RN-05, RN-09, RN-10, RN-11 |
+| | 3. Ventas | HU-08 | Una venta valida stock, congela precios y resiste concurrencia | RN-03, RN-04, RN-06, RN-08, RN-11 |
+| | 4. Consultas | HU-03, HU-04, HU-10, HU-11 | Panel de inventario, Stock Ledger por producto y lista/detalle de compras y ventas | RN-02, RN-07, RN-11 |
+| **P2 — Compensaciones** | 5. Anulaciones | HU-09, HU-07 | Anular ventas y compras con movimientos compensatorios | RN-03, RN-04, RN-05, RN-07, RN-12 |
+| **P3 — Complementario** | 6. Ajustes | HU-05 | Inventario inicial y correcciones por conteo físico | RN-03, RN-05, RN-11, RN-12 |
+
+**Criterio de orden:** primero lo que habilita el flujo completo compra → stock → venta (sin catálogo no hay compras; sin compras no hay stock para vender). Las anulaciones dependen de documentos existentes y los ajustes son reemplazables en la demo por compras y datos semilla, por eso quedan al final.
