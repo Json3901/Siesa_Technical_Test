@@ -215,6 +215,188 @@ namespace Siesa.Business.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Siesa.Business.Domain.Inventory.StockMovement", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("AverageCostAfter")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("average_cost_after");
+
+                    b.Property<int>("BalanceAfter")
+                        .HasColumnType("integer")
+                        .HasColumnName("balance_after");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("InventoryAdjustmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("inventory_adjustment_id");
+
+                    b.Property<string>("MovementType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("movement_type");
+
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("product_id");
+
+                    b.Property<long?>("PurchaseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("purchase_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<long?>("SaleId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sale_id");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("unit_cost");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stock_movements");
+
+                    b.HasIndex("PurchaseId")
+                        .HasDatabaseName("ix_stock_movements_purchase_id");
+
+                    b.HasIndex("ProductId", "Id")
+                        .HasDatabaseName("ix_stock_movements_product_id_id");
+
+                    b.ToTable("stock_movements", "inventory", t =>
+                        {
+                            t.HasCheckConstraint("ck_stock_movements_average_cost_after", "average_cost_after >= 0");
+
+                            t.HasCheckConstraint("ck_stock_movements_balance_after", "balance_after >= 0");
+
+                            t.HasCheckConstraint("ck_stock_movements_movement_type", "movement_type IN ('PurchaseIn', 'PurchaseCancelOut', 'SaleOut', 'SaleCancelIn', 'AdjustmentIn', 'AdjustmentOut')");
+
+                            t.HasCheckConstraint("ck_stock_movements_quantity", "quantity > 0");
+
+                            t.HasCheckConstraint("ck_stock_movements_single_source", "num_nonnulls(purchase_id, sale_id, inventory_adjustment_id) = 1");
+
+                            t.HasCheckConstraint("ck_stock_movements_unit_cost", "unit_cost >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Siesa.Business.Domain.Purchasing.Purchase", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cancellation_reason");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<long>("SupplierId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("supplier_id");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("total_amount");
+
+                    b.HasKey("Id")
+                        .HasName("pk_purchases");
+
+                    b.HasIndex("SupplierId")
+                        .HasDatabaseName("ix_purchases_supplier_id");
+
+                    b.ToTable("purchases", "purchasing", t =>
+                        {
+                            t.HasCheckConstraint("ck_purchases_cancellation", "(status = 'Cancelled') = (cancelled_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_purchases_status", "status IN ('Confirmed', 'Cancelled')");
+
+                            t.HasCheckConstraint("ck_purchases_total_amount", "total_amount >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Siesa.Business.Domain.Purchasing.PurchaseLine", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("LineTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("line_total");
+
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("product_id");
+
+                    b.Property<long>("PurchaseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("purchase_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("unit_cost");
+
+                    b.HasKey("Id")
+                        .HasName("pk_purchase_lines");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_purchase_lines_product_id");
+
+                    b.HasIndex("PurchaseId", "ProductId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_purchase_lines_purchase_id_product_id");
+
+                    b.ToTable("purchase_lines", "purchasing", t =>
+                        {
+                            t.HasCheckConstraint("ck_purchase_lines_line_total", "line_total >= 0");
+
+                            t.HasCheckConstraint("ck_purchase_lines_quantity", "quantity > 0");
+
+                            t.HasCheckConstraint("ck_purchase_lines_unit_cost", "unit_cost >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Siesa.Business.Domain.Inventory.ProductStock", b =>
                 {
                     b.HasOne("Siesa.Business.Domain.Catalog.Product", null)
@@ -223,6 +405,54 @@ namespace Siesa.Business.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_product_stocks_products_product_id");
+                });
+
+            modelBuilder.Entity("Siesa.Business.Domain.Inventory.StockMovement", b =>
+                {
+                    b.HasOne("Siesa.Business.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stock_movements_products_product_id");
+
+                    b.HasOne("Siesa.Business.Domain.Purchasing.Purchase", null)
+                        .WithMany()
+                        .HasForeignKey("PurchaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_stock_movements_purchase_purchase_id");
+                });
+
+            modelBuilder.Entity("Siesa.Business.Domain.Purchasing.Purchase", b =>
+                {
+                    b.HasOne("Siesa.Business.Domain.Catalog.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_purchases_suppliers_supplier_id");
+                });
+
+            modelBuilder.Entity("Siesa.Business.Domain.Purchasing.PurchaseLine", b =>
+                {
+                    b.HasOne("Siesa.Business.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_purchase_lines_products_product_id");
+
+                    b.HasOne("Siesa.Business.Domain.Purchasing.Purchase", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("PurchaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_purchase_lines_purchases_purchase_id");
+                });
+
+            modelBuilder.Entity("Siesa.Business.Domain.Purchasing.Purchase", b =>
+                {
+                    b.Navigation("Lines");
                 });
 #pragma warning restore 612, 618
         }

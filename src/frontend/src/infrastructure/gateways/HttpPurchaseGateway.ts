@@ -1,0 +1,20 @@
+import type { PurchaseGateway } from '../../application/ports/PurchaseGateway'
+import type { NewPurchase, Purchase } from '../../domain/purchasing/Purchase'
+import type { HttpClient } from '../http/HttpClient'
+
+/** Adapter over `/api/purchases` (HU-06). */
+export class HttpPurchaseGateway implements PurchaseGateway {
+  private readonly http: HttpClient
+
+  constructor(http: HttpClient) {
+    this.http = http
+  }
+
+  create(purchase: NewPurchase): Promise<Purchase> {
+    return this.http.post('/api/purchases', purchase)
+  }
+
+  get(id: number): Promise<Purchase> {
+    return this.http.get(`/api/purchases/${id}`)
+  }
+}

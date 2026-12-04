@@ -61,13 +61,13 @@
 ---
 
 ## Incremento 2 (P1) — Compras · HU-06
-- [ ] **T-201** `[TIER: LOW | Haiku/Flash]` — Entidades `Purchase`, `PurchaseLine`, `StockMovement`; configuraciones (`purchasing.*`, `inventory.stock_movements` con `CHECK num_nonnulls`), trigger de inmutabilidad; migración.
-- [ ] **T-202** `[TIER: HIGH | Opus/Pro]` — `IInventoryService.Receive` + `WeightedAverageCostCalculator` (RN-05, RN-11) y `ProductStockRepository.GetForUpdateAsync` (`FOR UPDATE` ordenado, RN-08).
-- [ ] **T-203** `[TIER: MEDIUM | Sonnet/Standard]` — `CreatePurchase` (validaciones RN-09, duplicados, RN-10 vía `ICatalogLookup`).
-- [ ] **T-204** `[TIER: LOW | Haiku/Flash]` — Endpoint `POST /api/purchases`.
-- [ ] **T-205 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Unit tests (RN-05 con el ejemplo 10×100 + 10×140 = 120), infraestructura (bloqueo, checks, trigger) e integración (RN-04: atomicidad multi-línea).
-- [ ] **T-206** `[TIER: MEDIUM | Sonnet/Standard]` — Frontend: formulario de compra con líneas dinámicas + tests.
-- [ ] **T-207** `[TIER: LOW | Haiku/Flash]` — Semilla de demo (productos, proveedor, cliente y compra semilla vía dispatcher).
+- [x] **T-201** `[TIER: LOW | Haiku/Flash]` — Entidades `Purchase`, `PurchaseLine`, `StockMovement`; configuraciones (`purchasing.*`, `inventory.stock_movements` con `CHECK num_nonnulls`), trigger de inmutabilidad; migración.
+- [x] **T-202** `[TIER: HIGH | Opus/Pro]` — `IInventoryService.Receive` + `WeightedAverageCostCalculator` (RN-05, RN-11) y `ProductStockRepository.GetForUpdateAsync` (`FOR UPDATE` ordenado, RN-08).
+- [x] **T-203** `[TIER: MEDIUM | Sonnet/Standard]` — `CreatePurchase` (validaciones RN-09, duplicados, RN-10 vía `ICatalogLookup`).
+- [x] **T-204** `[TIER: LOW | Haiku/Flash]` — Endpoint `POST /api/purchases`.
+- [x] **T-205 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Unit tests (RN-05 con el ejemplo 10×100 + 10×140 = 120), infraestructura (bloqueo, checks, trigger) e integración (RN-04: atomicidad multi-línea).
+- [x] **T-206** `[TIER: MEDIUM | Sonnet/Standard]` — Frontend: formulario de compra con líneas dinámicas + tests.
+- [x] **T-207** `[TIER: LOW | Haiku/Flash]` — Semilla de demo (productos, proveedor, cliente y compra semilla vía dispatcher).
 
 ## Incremento 3 (P1) — Ventas · HU-08
 - [ ] **T-301** `[TIER: LOW | Haiku/Flash]` — Entidades `Sale`, `SaleLine`; configuraciones `sales.*`; migración.
