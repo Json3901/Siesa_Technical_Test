@@ -471,3 +471,5 @@ postgres_data/
 .DS_Store
 Thumbs.db
 desktop.ini
+/src/backend/coverlet.runsettings
+/scripts/test-backend.ps1

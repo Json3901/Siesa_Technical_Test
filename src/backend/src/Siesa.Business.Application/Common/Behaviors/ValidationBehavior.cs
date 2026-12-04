@@ -14,12 +14,13 @@ public sealed class ValidationBehavior<TRequest, TResult>(IEnumerable<IValidator
 {
     public async Task<TResult> HandleAsync(TRequest request, RequestHandlerDelegate<TResult> next, CancellationToken cancellationToken)
     {
-        var context = new ValidationContext<TRequest>(request);
         var failures = new List<FluentValidation.Results.ValidationFailure>();
 
         foreach (var validator in validators)
         {
-            var result = await validator.ValidateAsync(context, cancellationToken);
+            // A fresh context per validator: FluentValidation accumulates failures in the context,
+            // so sharing one would report the errors of previous validators again.
+            var result = await validator.ValidateAsync(new ValidationContext<TRequest>(request), cancellationToken);
             failures.AddRange(result.Errors);
         }
 

@@ -2,7 +2,7 @@
 
 - **Change ID:** `mvp-inventory-purchases-sales`
 - **Autor:** Agente Arquitecto
-- **Estado:** `draft` *(v2 — reescrito tras la revisión humana del Gate 2; pendiente de aprobación)*
+- **Estado:** `approved` *(v2 — Gate 2 aprobado por el humano el 2026-12-04)*
 - **Entradas:** `proposal.md` (aprobado en Gate 1), `specs/*.md` (HU-01 a HU-11, RN-01 a RN-12) y las decisiones de arquitectura del humano registradas en `DECISIONS.md` §4.
 
 ---
@@ -145,7 +145,7 @@ erDiagram
 ## 2. Arquitectura y Estructura de Carpetas
 
 ### 2.1 Backend — Monolito Modular con Clean Architecture (N capas)
-**Un proyecto por capa** y **módulos como carpetas/namespaces dentro de cada capa** (`Catalog`, `Inventory`, `Purchasing`, `Sales`). Los límites entre capas y entre módulos se hacen cumplir con **pruebas de arquitectura** (NetArchTest).
+**Un proyecto por capa** y **módulos como carpetas/namespaces dentro de cada capa** (`Catalog`, `Inventory`, `Purchasing`, `Sales`). Los proyectos se nombran **solo por capa** (`Siesa.Business.<Capa>`); **ningún módulo tiene proyecto propio**. Los módulos viven como carpetas del CQRS en `Application/Modules/<Módulo>` (commands, queries, handlers, validadores, DTOs y servicios), y Domain e Infrastructure los reflejan con carpetas del mismo nombre. Los límites entre capas y entre módulos se hacen cumplir con **pruebas de arquitectura** (NetArchTest).
 
 **Responsabilidad de cada capa:**
 
@@ -161,15 +161,15 @@ erDiagram
 
 ```text
 src/backend/
-├── Siesa.Inventory.slnx
+├── Siesa.Business.slnx
 ├── src/
-│   ├── Siesa.Inventory.Domain/
+│   ├── Siesa.Business.Domain/
 │   │   ├── Common/                      # Entity (base), IAuditable
 │   │   ├── Catalog/                     # Product, Supplier, Customer
 │   │   ├── Inventory/                   # ProductStock, StockMovement, InventoryAdjustment, StockMovementType, AdjustmentType
 │   │   ├── Purchasing/                  # Purchase, PurchaseLine
 │   │   └── Sales/                       # Sale, SaleLine (+ DocumentStatus en Common)
-│   ├── Siesa.Inventory.Application/
+│   ├── Siesa.Business.Application/
 │   │   ├── Abstractions/
 │   │   │   ├── Messaging/               # ICommand<T>, IQuery<T>, ICommandHandler, IQueryHandler, IDispatcher, IPipelineBehavior
 │   │   │   └── Persistence/             # IRepository<T>, IUnitOfWork
@@ -192,9 +192,9 @@ src/backend/
 │   │   │   ├── Purchasing/              # CreatePurchase, CancelPurchase, GetPurchases, GetPurchaseById
 │   │   │   └── Sales/                   # CreateSale, CancelSale, GetSales, GetSaleById
 │   │   └── DependencyInjection.cs
-│   ├── Siesa.Inventory.Infrastructure/
+│   ├── Siesa.Business.Infrastructure/
 │   │   ├── Persistence/
-│   │   │   ├── InventoryDbContext.cs
+│   │   │   ├── BusinessDbContext.cs
 │   │   │   ├── Configurations/{Catalog,Inventory,Purchasing,Sales}/   # IEntityTypeConfiguration por entidad, con su schema
 │   │   │   ├── Migrations/              # Incluye trigger de inmutabilidad (SQL)
 │   │   │   ├── Repository.cs            # Repository<T> genérico
@@ -202,16 +202,16 @@ src/backend/
 │   │   │   ├── Repositories/            # Específicos, p. ej. ProductStockRepository.GetForUpdateAsync (FOR UPDATE)
 │   │   │   └── ReadServices/            # Proyecciones a DTO para las queries
 │   │   └── DependencyInjection.cs
-│   └── Siesa.Inventory.Api/
+│   └── Siesa.Business.Api/
 │       ├── Program.cs
 │       ├── Endpoints/{Catalog,Inventory,Purchasing,Sales}/
 │       ├── ErrorHandling/               # IExceptionHandler: excepciones de aplicación → ProblemDetails
 │       └── Seeding/                     # DemoDataSeeder: crea la semilla enviando commands por el dispatcher
 └── tests/
-    ├── Siesa.Inventory.Application.UnitTests/      # xUnit + NSubstitute. 100 % de cobertura de Application
-    ├── Siesa.Inventory.Infrastructure.Tests/       # xUnit + Testcontainers PostgreSQL. 100 % de Infrastructure (sin migraciones)
-    ├── Siesa.Inventory.Api.IntegrationTests/       # WebApplicationFactory + Testcontainers. Al menos un test por endpoint; RN-04, RN-08
-    └── Siesa.Inventory.ArchitectureTests/          # NetArchTest: dependencias entre capas y entre módulos
+    ├── Siesa.Business.Application.UnitTests/      # xUnit + NSubstitute. 100 % de cobertura de Application
+    ├── Siesa.Business.Infrastructure.Tests/       # xUnit + Testcontainers PostgreSQL. 100 % de Infrastructure (sin migraciones)
+    ├── Siesa.Business.Api.IntegrationTests/       # WebApplicationFactory + Testcontainers. Al menos un test por endpoint; RN-04, RN-08
+    └── Siesa.Business.ArchitectureTests/          # NetArchTest: dependencias entre capas y entre módulos
 ```
 
 **Dispatcher propio (sin MediatR):** `IDispatcher.Send(command)` / `IDispatcher.Query(query)` resuelve el handler desde el contenedor de DI y lo envuelve con los behaviors registrados, en orden:

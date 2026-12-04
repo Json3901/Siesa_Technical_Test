@@ -16,5 +16,18 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build:
+      context: ./src/backend
+    container_name: siesa-business-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__BusinessDb: "Host=postgres;Port=5432;Database=siesa_business;Username=siesa;Password=siesa_dev"
+    ports:
+      - "5127:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres_data:

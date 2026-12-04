@@ -22,16 +22,16 @@
 ## Incremento 0 — Scaffolding y piezas transversales
 
 ### Backend
-- [ ] **T-001** `[TIER: LOW | Haiku/Flash]` — Crear solución `src/backend/Siesa.Business.slnx` con proyectos `Domain`, `Application`, `Infrastructure`, `Api` y los 4 proyectos de tests; referencias entre proyectos según la regla de dependencias; `Directory.Build.props` (net10.0, nullable, warnings como errores).
-- [ ] **T-002** `[TIER: LOW | Haiku/Flash]` — Agregar paquetes NuGet (EF Core 10, Npgsql, EFCore.NamingConventions, FluentValidation, OpenApi + Scalar, xUnit, NSubstitute, Testcontainers.PostgreSql, Mvc.Testing, NetArchTest.Rules, coverlet).
-- [ ] **T-003** `[TIER: HIGH | Opus/Pro]` — Dispatcher propio: `ICommand<T>`, `IQuery<T>`, handlers, `IPipelineBehavior`, `Dispatcher` con resolución por DI y registro automático de handlers/validadores por ensamblado.
-- [ ] **T-004** `[TIER: HIGH | Opus/Pro]` — `ValidationBehavior` (FluentValidation → `ValidationException`) y `TransactionBehavior` (solo commands: Begin → handler → SaveChanges → Commit / Rollback).
-- [ ] **T-005** `[TIER: MEDIUM | Sonnet/Standard]` — Excepciones de aplicación (`ValidationException`, `NotFoundException`, `ConflictException`, `BusinessRuleException`) y utilitario `Money` (redondeo AwayFromZero a 2 y 4 decimales).
-- [ ] **T-006** `[TIER: MEDIUM | Sonnet/Standard]` — `IRepository<T>`, `IUnitOfWork`; implementación `Repository<T>`, `UnitOfWork` e `BusinessDbContext` (schemas por módulo, snake_case).
-- [ ] **T-007** `[TIER: MEDIUM | Sonnet/Standard]` — Api: `Program.cs`, `IExceptionHandler` → `ProblemDetails` (400/404/409/422 y SQLSTATE 23505/23514), OpenAPI + Scalar, migración automática en Development.
-- [ ] **T-008** `[TIER: LOW | Haiku/Flash]` — `docker-compose.yml` con PostgreSQL 17 y cadena de conexión en `appsettings.Development.json`.
-- [ ] **T-009 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Unit tests del dispatcher, behaviors, `Money` y excepciones (100 %); tests de `Repository<T>`/`UnitOfWork` con Testcontainers; fixture compartido de PostgreSQL; `WebApplicationFactory` base para integración.
-- [ ] **T-010 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Tests de arquitectura (NetArchTest): dependencias entre capas y módulos solo vía `Contracts`.
+- [x] **T-001** `[TIER: LOW | Haiku/Flash]` — Crear solución `src/backend/Siesa.Business.slnx` con proyectos `Domain`, `Application`, `Infrastructure`, `Api` y los 4 proyectos de tests; referencias entre proyectos según la regla de dependencias; `Directory.Build.props` (net10.0, nullable, warnings como errores).
+- [x] **T-002** `[TIER: LOW | Haiku/Flash]` — Agregar paquetes NuGet (EF Core 10, Npgsql, EFCore.NamingConventions, FluentValidation, OpenApi + Scalar, xUnit, NSubstitute, Testcontainers.PostgreSql, Mvc.Testing, NetArchTest.Rules, coverlet).
+- [x] **T-003** `[TIER: HIGH | Opus/Pro]` — Dispatcher propio: `ICommand<T>`, `IQuery<T>`, handlers, `IPipelineBehavior`, `Dispatcher` con resolución por DI y registro automático de handlers/validadores por ensamblado.
+- [x] **T-004** `[TIER: HIGH | Opus/Pro]` — `ValidationBehavior` (FluentValidation → `ValidationException`) y `TransactionBehavior` (solo commands: Begin → handler → SaveChanges → Commit / Rollback).
+- [x] **T-005** `[TIER: MEDIUM | Sonnet/Standard]` — Excepciones de aplicación (`ValidationException`, `NotFoundException`, `ConflictException`, `BusinessRuleException`) y utilitario `Money` (redondeo AwayFromZero a 2 y 4 decimales).
+- [x] **T-006** `[TIER: MEDIUM | Sonnet/Standard]` — `IRepository<T>`, `IUnitOfWork`; implementación `Repository<T>`, `UnitOfWork` e `BusinessDbContext` (schemas por módulo, snake_case).
+- [x] **T-007** `[TIER: MEDIUM | Sonnet/Standard]` — Api: `Program.cs`, `IExceptionHandler` → `ProblemDetails` (400/404/409/422 y SQLSTATE 23505/23514), OpenAPI + Scalar, migración automática en Development.
+- [x] **T-008** `[TIER: LOW | Haiku/Flash]` — `docker-compose.yml` con PostgreSQL 17 y cadena de conexión en `appsettings.Development.json`.
+- [x] **T-009 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Unit tests del dispatcher, behaviors, `Money` y excepciones (100 %); tests de `UnitOfWork` con Testcontainers *(los de `Repository<T>` y la traducción de errores de PostgreSQL se completan en T-105, porque requieren una entidad)*; fixture compartido de PostgreSQL; `WebApplicationFactory` base para integración.
+- [ ] **T-010 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Tests de arquitectura (NetArchTest): dependencias entre capas *(hecho)*; la regla de módulos solo vía `Contracts` se agrega cuando exista el primer contrato (T-115).
 - [ ] **T-011** `[TIER: LOW | Haiku/Flash]` — Cobertura: `coverlet.runsettings` (excluye `Migrations/`), script de umbrales y actualización de `ci.yml`.
 
 ### Frontend

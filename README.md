@@ -9,37 +9,35 @@ Sistema web para la gestión de inventario, compras y ventas desarrollado con `.
 
 ## Cómo levantar el sistema paso a paso
 
-> *(Se completará al finalizar el scaffolding del Arquitecto)*
+> El backend se ejecuta en contenedores Docker. En el equipo de desarrollo, Windows Smart App Control bloquea los ensamblados .NET compilados localmente (ver `DECISIONS.md`), y Docker hace que el sistema sea reproducible en cualquier máquina.
 
-1. **Base de datos (PostgreSQL)**
-   ```bash
-   docker compose up -d
+1. **Base de datos y API (PostgreSQL 17 + .NET 10)**
+   ```powershell
+   docker compose up -d --build
    ```
-2. **Backend (.NET 10)**
-   ```bash
-   cd src/backend
-   dotnet restore
-   dotnet ef database update
-   dotnet run
-   ```
-3. **Frontend (React + TypeScript)**
-   ```bash
+   - API: http://localhost:5127 · Salud: http://localhost:5127/api/health · Documentación interactiva (Scalar): http://localhost:5127/scalar/v1
+   - Las migraciones se aplican solas al arrancar (entorno Development).
+2. **Frontend (React + TypeScript)**
+   ```powershell
    cd src/frontend
    npm install
    npm run dev
    ```
-4. **Pruebas automatizadas**
-   ```bash
-   cd src/backend
-   dotnet test
+3. **Pruebas automatizadas del backend** (unitarias, de Infrastructure, de integración y de arquitectura, con informe de cobertura)
+   ```powershell
+   ./scripts/test-backend.ps1
    ```
+   El informe HTML queda en `TestResults/coverage/index.html`.
+
+**Sin Docker para la API:** con .NET 10 SDK y un PostgreSQL local, ajustar `ConnectionStrings:BusinessDb` en `src/backend/src/Siesa.Business.Api/appsettings.Development.json` y ejecutar `dotnet run --project src/backend/src/Siesa.Business.Api`.
 
 ## Estado actual
 
 ### Qué funciona
 - [x] Estructura base del repositorio, gobernanza GitHub y CI base.
 - [x] Framework OpenSpec (`openspec/`) y definición de roles multiagente (`.agents/skills/`).
-- [ ] Esquema de base de datos PostgreSQL y API `.NET 10`.
+- [x] Base del backend: monolito modular por capas, dispatcher CQRS propio, Unit of Work, manejo de errores (ProblemDetails), API y PostgreSQL en Docker.
+- [ ] Módulos de negocio (catálogo, inventario, compras, ventas).
 - [ ] Frontend `React + TypeScript`.
 - [ ] Pruebas automatizadas de reglas de negocio críticas.
 
