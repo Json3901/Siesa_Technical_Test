@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Siesa.Business.Api/Siesa.Business.Api.csproj" />
+    <Project Path="src/Siesa.Business.Application/Siesa.Business.Application.csproj" />
+    <Project Path="src/Siesa.Business.Domain/Siesa.Business.Domain.csproj" />
+    <Project Path="src/Siesa.Business.Infrastructure/Siesa.Business.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Siesa.Business.Api.IntegrationTests/Siesa.Business.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Siesa.Business.Application.UnitTests/Siesa.Business.Application.UnitTests.csproj" />
+    <Project Path="tests/Siesa.Business.ArchitectureTests/Siesa.Business.ArchitectureTests.csproj" />
+    <Project Path="tests/Siesa.Business.Infrastructure.Tests/Siesa.Business.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,93 @@
+# Tasks: MVP Sistema de Inventario, Compras y Ventas
+
+- **Change ID:** `mvp-inventory-purchases-sales`
+- **Autor:** Agente Desarrollador (Planner)
+- **Base:** `design.md` v2 (aprobado en Gate 2) y `proposal.md` §6 (priorización).
+
+## Leyenda de Enrutamiento de Modelos
+- `[TIER: HIGH | Opus/Pro]` — Decisiones complejas, concurrencia, SQL crítico, piezas transversales.
+- `[TIER: MEDIUM | Sonnet/Standard]` — Handlers, reglas de negocio, transacciones EF Core, flujos React con estado, diseño de tests.
+- `[TIER: LOW | Haiku/Flash]` — DTOs, configuraciones EF mecánicas, endpoints de mapeo, componentes presentacionales, estilos.
+
+## Definición de Hecho (por HU)
+- Código backend + frontend de la HU.
+- Unit tests: 100 % de cobertura de Application e Infrastructure del código nuevo.
+- Al menos un test de integración por endpoint nuevo.
+- Tests del frontend del código nuevo (umbral global ≥ 80 %).
+- `dotnet build`, `dotnet test` y `npm run build` / `npm test` en verde.
+- Commit con Conventional Commits.
+
+---
+
+## Incremento 0 — Scaffolding y piezas transversales
+
+### Backend
+- [ ] **T-001** `[TIER: LOW | Haiku/Flash]` — Crear solución `src/backend/Siesa.Business.slnx` con proyectos `Domain`, `Application`, `Infrastructure`, `Api` y los 4 proyectos de tests; referencias entre proyectos según la regla de dependencias; `Directory.Build.props` (net10.0, nullable, warnings como errores).
+- [ ] **T-002** `[TIER: LOW | Haiku/Flash]` — Agregar paquetes NuGet (EF Core 10, Npgsql, EFCore.NamingConventions, FluentValidation, OpenApi + Scalar, xUnit, NSubstitute, Testcontainers.PostgreSql, Mvc.Testing, NetArchTest.Rules, coverlet).
+- [ ] **T-003** `[TIER: HIGH | Opus/Pro]` — Dispatcher propio: `ICommand<T>`, `IQuery<T>`, handlers, `IPipelineBehavior`, `Dispatcher` con resolución por DI y registro automático de handlers/validadores por ensamblado.
+- [ ] **T-004** `[TIER: HIGH | Opus/Pro]` — `ValidationBehavior` (FluentValidation → `ValidationException`) y `TransactionBehavior` (solo commands: Begin → handler → SaveChanges → Commit / Rollback).
+- [ ] **T-005** `[TIER: MEDIUM | Sonnet/Standard]` — Excepciones de aplicación (`ValidationException`, `NotFoundException`, `ConflictException`, `BusinessRuleException`) y utilitario `Money` (redondeo AwayFromZero a 2 y 4 decimales).
+- [ ] **T-006** `[TIER: MEDIUM | Sonnet/Standard]` — `IRepository<T>`, `IUnitOfWork`; implementación `Repository<T>`, `UnitOfWork` e `BusinessDbContext` (schemas por módulo, snake_case).
+- [ ] **T-007** `[TIER: MEDIUM | Sonnet/Standard]` — Api: `Program.cs`, `IExceptionHandler` → `ProblemDetails` (400/404/409/422 y SQLSTATE 23505/23514), OpenAPI + Scalar, migración automática en Development.
+- [ ] **T-008** `[TIER: LOW | Haiku/Flash]` — `docker-compose.yml` con PostgreSQL 17 y cadena de conexión en `appsettings.Development.json`.
+- [ ] **T-009 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Unit tests del dispatcher, behaviors, `Money` y excepciones (100 %); tests de `Repository<T>`/`UnitOfWork` con Testcontainers; fixture compartido de PostgreSQL; `WebApplicationFactory` base para integración.
+- [ ] **T-010 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Tests de arquitectura (NetArchTest): dependencias entre capas y módulos solo vía `Contracts`.
+- [ ] **T-011** `[TIER: LOW | Haiku/Flash]` — Cobertura: `coverlet.runsettings` (excluye `Migrations/`), script de umbrales y actualización de `ci.yml`.
+
+### Frontend
+- [ ] **T-012** `[TIER: LOW | Haiku/Flash]` — Incorporar CoreUI Free React Admin Template en `src/frontend` (sin vistas de ejemplo), migrar a TypeScript, proxy `/api` en Vite.
+- [ ] **T-013** `[TIER: MEDIUM | Sonnet/Standard]` — Estructura Clean Architecture (`domain`, `application`, `infrastructure`, `presentation`, `di`), cliente HTTP tipado con parseo de `ProblemDetails`, `DependenciesProvider`, TanStack Query.
+- [ ] **T-014 (QA)** `[TIER: LOW | Haiku/Flash]` — Vitest + RTL + MSW con umbral de cobertura 80 %; tests del cliente HTTP.
+
+---
+
+## Incremento 1 (P1) — Catálogo
+
+### HU-01: Gestión de Productos
+- [ ] **T-101** `[TIER: LOW | Haiku/Flash]` — Entidades `Product` y `ProductStock`; configuraciones EF (`catalog.products`, `inventory.product_stocks`) con constraints; migración.
+- [ ] **T-102** `[TIER: MEDIUM | Sonnet/Standard]` — Commands `CreateProduct` (normaliza SKU, RN-01; crea `ProductStock` en 0 vía `IInventoryService.InitializeStock`), `UpdateProduct`, `SetProductStatus` con validadores (RN-09).
+- [ ] **T-103** `[TIER: LOW | Haiku/Flash]` — Queries `GetProducts` (búsqueda, estado) y `GetProductById` con read service.
+- [ ] **T-104** `[TIER: LOW | Haiku/Flash]` — Endpoints `/api/products`.
+- [ ] **T-105 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Unit tests (RN-01, RN-09), tests de infraestructura (unique, checks) y de integración por endpoint (201, 409 por SKU duplicado, 400, 404).
+- [ ] **T-106** `[TIER: MEDIUM | Sonnet/Standard]` — Frontend: puerto, caso de uso, repositorio HTTP, páginas de lista/crear/editar/activar + tests.
+
+### HU-02: Gestión de Proveedores y Clientes
+- [ ] **T-111** `[TIER: LOW | Haiku/Flash]` — Entidades, configuraciones y migración de `catalog.suppliers` y `catalog.customers`.
+- [ ] **T-112** `[TIER: LOW | Haiku/Flash]` — Commands/queries/endpoints CRUD + desactivación (siguiendo el patrón de HU-01).
+- [ ] **T-113 (QA)** `[TIER: LOW | Haiku/Flash]` — Unit tests, tests de infraestructura e integración por endpoint.
+- [ ] **T-114** `[TIER: LOW | Haiku/Flash]` — Frontend: páginas de proveedores y clientes + tests.
+- [ ] **T-115** `[TIER: MEDIUM | Sonnet/Standard]` — `ICatalogLookup` (contrato para que otros módulos validen productos/terceros activos, RN-10) + tests.
+
+---
+
+## Incremento 2 (P1) — Compras · HU-06
+- [ ] **T-201** `[TIER: LOW | Haiku/Flash]` — Entidades `Purchase`, `PurchaseLine`, `StockMovement`; configuraciones (`purchasing.*`, `inventory.stock_movements` con `CHECK num_nonnulls`), trigger de inmutabilidad; migración.
+- [ ] **T-202** `[TIER: HIGH | Opus/Pro]` — `IInventoryService.Receive` + `WeightedAverageCostCalculator` (RN-05, RN-11) y `ProductStockRepository.GetForUpdateAsync` (`FOR UPDATE` ordenado, RN-08).
+- [ ] **T-203** `[TIER: MEDIUM | Sonnet/Standard]` — `CreatePurchase` (validaciones RN-09, duplicados, RN-10 vía `ICatalogLookup`).
+- [ ] **T-204** `[TIER: LOW | Haiku/Flash]` — Endpoint `POST /api/purchases`.
+- [ ] **T-205 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Unit tests (RN-05 con el ejemplo 10×100 + 10×140 = 120), infraestructura (bloqueo, checks, trigger) e integración (RN-04: atomicidad multi-línea).
+- [ ] **T-206** `[TIER: MEDIUM | Sonnet/Standard]` — Frontend: formulario de compra con líneas dinámicas + tests.
+- [ ] **T-207** `[TIER: LOW | Haiku/Flash]` — Semilla de demo (productos, proveedor, cliente y compra semilla vía dispatcher).
+
+## Incremento 3 (P1) — Ventas · HU-08
+- [ ] **T-301** `[TIER: LOW | Haiku/Flash]` — Entidades `Sale`, `SaleLine`; configuraciones `sales.*`; migración.
+- [ ] **T-302** `[TIER: MEDIUM | Sonnet/Standard]` — `IInventoryService.Issue` (RN-03, RN-12).
+- [ ] **T-303** `[TIER: MEDIUM | Sonnet/Standard]` — `CreateSale` (congela precio y costo, RN-06; stock insuficiente → 409).
+- [ ] **T-304 (QA)** `[TIER: HIGH | Opus/Pro]` — Test de integración de concurrencia real (RN-08: dos ventas simultáneas del último stock) y de atomicidad multi-ítem.
+- [ ] **T-305** `[TIER: MEDIUM | Sonnet/Standard]` — Endpoint, unit tests, tests de infraestructura y frontend del formulario de venta.
+
+## Incremento 4 (P1) — Consultas · HU-03, HU-04, HU-10, HU-11
+- [ ] **T-401** `[TIER: MEDIUM | Sonnet/Standard]` — Read services y queries: resumen de inventario (valorización, stock bajo), Stock Ledger por producto, lista/detalle de compras y ventas.
+- [ ] **T-402** `[TIER: LOW | Haiku/Flash]` — Endpoints de consulta + tests de integración.
+- [ ] **T-403** `[TIER: MEDIUM | Sonnet/Standard]` — Frontend: panel de inventario, ledger, listas y detalles + tests.
+
+## Incremento 5 (P2) — Anulaciones · HU-09, HU-07
+- [ ] **T-501** `[TIER: MEDIUM | Sonnet/Standard]` — `CancelSale` y `CancelPurchase` con bloqueo del documento, movimientos compensatorios y RN-03/RN-07/RN-12.
+- [ ] **T-502 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Tests (doble anulación, stock insuficiente para revertir, anulaciones concurrentes) y frontend (botón Anular con motivo).
+
+## Incremento 6 (P3) — Ajustes · HU-05
+- [ ] **T-601** `[TIER: MEDIUM | Sonnet/Standard]` — `CreateInventoryAdjustment` (In recalcula costo; Out al costo vigente), endpoint, tests y formulario.
+
+## Cierre (Gate 3)
+- [ ] **T-901 (QA)** `[TIER: MEDIUM | Sonnet/Standard]` — Verificación de criterios Given/When/Then, cobertura y tabla de RN → test en `DECISIONS.md`.
+- [ ] **T-902** `[TIER: LOW | Haiku/Flash]` — `README.md` final (pasos, qué funciona, qué quedó pendiente).
